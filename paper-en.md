@@ -39,7 +39,7 @@ $$
 Group the questions by image and verification conditions. Each group g in G contains a set of attributes. Separate requests cost one call per attribute. A grouped request submits the image once and still requires an individual answer for every attribute.
 
 $$
-R_{\mathrm{reuse}}=|\{\kappa(q)\mid q\in Q\}|\tag{3}
+R_{\mathrm{reuse}}=|\lbrace\kappa(q)\mid q\in Q\rbrace|\tag{3}
 $$
 
 A second opportunity arises when a batch Q repeats a request exactly. The key κ(q) identifies the complete request and runtime. Within a fixed deterministic run, only distinct keys need a call. Grouping changes the question the model sees. Exact reuse leaves the question intact.
@@ -53,7 +53,7 @@ $$
 For icon grids Pᵢ and Pⱼ, try the allowed shifts u within radius h. Compare RGB values only at points visible in both grids, denoted by Ωᵤ. The smallest normalized difference is the appearance cost of linking the icons.
 
 $$
-M^*\in\underset{M\in A_k,\ C(M)\le C^*+0.02k}{\arg\min}\sum_{(i,j)\in M}\Vert x_i-x_j\Vert_2\tag{5}
+M^{\ast}\in\underset{M\in A_k,\ C(M)\le C^{\ast}+0.02k}{\arg\min}\sum_{(i,j)\in M}\Vert x_i-x_j\Vert_2\tag{5}
 $$
 
 Among eligible assignments with the maximum number k of links, let C* be the lowest total appearance cost. Keep assignments within 0.02k of that value. From those candidates choose the one with the smallest total displacement of the icon centers x.
