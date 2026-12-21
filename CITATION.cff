@@ -8,19 +8,21 @@ authors:
     affiliation: Independent Researcher, Chengdu, China
 repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
 url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
-version: "17"
+version: "18"
 keywords:
   - game advertising
   - video understanding
   - user acquisition
+  - inference optimization
+  - multimodal API calls
   - object correspondence
   - visual fact verification
 preferred-citation:
   type: unpublished
-  title: "Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition"
+  title: "Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding"
   authors:
     - family-names: Liu
       given-names: Heng
   year: 2026
-  notes: "Exploratory research manuscript, version 17."
+  notes: "Exploratory research manuscript, version 18."
   url: https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md
