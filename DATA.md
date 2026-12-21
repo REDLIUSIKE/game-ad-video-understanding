@@ -1,0 +1,64 @@
+# Evidence and data dictionary
+
+## Per-icon assignments
+
+The file `matches.csv` is derived by `build_matches.py` from `windows.csv`, `distances.csv` and `reference.csv`. The reference labels are joined only after assignment. To verify the file without changing it, run `python build_matches.py --check`. The 42 rows count 36 main decisions and six supplementary decisions. The equal number of windows in `windows.csv` is coincidental. Windows are indexed by frame and can participate in multiple pairs.
+
+| Column | Interpretation |
+| --- | --- |
+| cohort | main or extra, both from one development ad |
+| first_frame, second_frame, source | The pair and the identity of one source icon |
+| reference_target | Reference ID in the second frame, or none if no counterpart is visible |
+| border_before, border_after | Reference states on the same icon. Missing counterparts use not_applicable |
+| border_change | stable, changed, unknown or no_counterpart |
+| position | Maximum number of pairs, with minimum total screen displacement |
+| fixed_appearance, aligned_appearance | Minimum appearance cost among maximum-cardinality eligible assignments |
+| fixed_joint, aligned_joint | Same eligibility rule with a spatial tie-break among near-optimal assignments |
+| fixed_joint_posthoc | Sensitivity analysis on the fixed comparison at 0.14 |
+| paired_result | Comparison from fixed_joint to aligned_joint at 0.10 with values retained, corrected, lost or both_wrong |
+
+The prediction columns are target IDs. Compare each with `reference_target` to score identity. A border difference is evaluated only where both states are clear. A missed correspondence must not be counted as evidence of a border change.
+
+## 逐项对应表
+
+用起始帧、结束帧和源图标三个字段定位一项。后图中没有可辨对应时记为 `none`。黄边不清楚时记为 `unknown`。同一图标可在不同图对中重复出现，不能把 42 行当成独立视频。
+
+`paired_result` 比较同一位置择优规则下的原位法和局部对齐法。保住原有正确、补回、改错和两者都错分别记作 `retained`、`corrected`、`lost` 和 `both_wrong`。其中 `fixed_joint_posthoc` 只供核对事后放宽阈值的结果，不参与该列判定。
+
+## Companion materials
+
+Companion data for *Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition* by Heng Liu. An exploratory study, December 2026.
+
+## Reproduce the tables
+
+Extract all files together. Run the following command from this directory with Python 3.9 or later. The script uses only the standard library and makes no network or model calls.
+
+```sh
+python reproduce.py
+```
+
+Compare the output with `expected.txt`. The script recomputes counts from labels, solves the one-to-one assignments from distance matrices, and scores the original and revised single-row detector predictions. It does not decode videos, rerun the original models, confirm the image labels independently, or regenerate the distances. All CSV files are UTF-8. The source statements and event labels are in Chinese.
+
+## Data and units
+
+- **Table 1** uses `events.csv`. Each row is one reference change. Frame indices start at zero within each opening. The unprefixed fields correspond to enumeration. Fields starting with `free_` correspond to free description. An empty endpoint means no cue was credited. A literal 0 is a cue in the first frame. Only Y counts as an exact report. P, M, and X mark partial, missing, and conflicting accounts. A clue for the later state can appear after the first frame where the change was visible. Three text-dependent changes were separated after the original task.
+- **Section 3 and Table 2** use `validation.csv` and `checks.csv`. The first file contains archived parser counts for two responses. The second contains four pairs of image claims and the four later open questions. A 1 under a decision means the claim was accepted. A 1 in the last column means the answer agreed with the review for the changed attribute. These are four attributes, not independent sets of positive and negative scenes.
+- **Figure 1 and Tables 3–4** use `windows.csv`, `distances.csv`, and `reference.csv`. Distances are normalized RGB differences rounded to five decimals. Fixed uses no shift. Aligned uses a radius of three grid cells. Slots in the distance file are one-based in the order of windows within a frame. Centers are in screen pixels. Cropped icons can have centers outside the frame. Reference letters identify icons within each sequence. Border values are 1 for highlighted, 0 for unhighlighted, and ? for unresolved. They must be read as strings, preserving leading zeros. The labels are used after assignment only. The main subset has 36 source decisions across 14 pairs. The extra subset has six decisions across two pairs from the same ad.
+- **Section 6.2** uses `localization.json` with the same reference and windows. The arrays under frames give the detected center x, center y, radius and binary border flag. Arrays under assignments give zero-based destination slots in source order. A value of −1 means no match. Frames 0 through 140 are negative controls for this specific layout. The accepted center error is at most the reference radius. Binary outputs for the two ambiguous borders in frame 155 are excluded from border scoring. The single-row detector study overlaps with the main comparison. The matching test, detector test, and event test have different denominators.
+
+## Interpretation
+
+The alignment step was introduced after observing failures near frame 570. The spatial tie-break allows an extra total cost of 0.02 times the number of matches. The original distance thresholds are 0.08, 0.10, and 0.12. We added 0.14 after inspecting errors in the fixed comparison. Both methods with spatial tie-breaking match all 36 icons at 0.14. The two extra correct links at 0.10 both concern the same unchanged icon. No improvement was observed over the fixed spatial baseline on the 12 highlighted-border changes.
+
+These are dependent observations, with AI-assisted reference labels and no independent blinded human judgment. The package does not include third-party images, video, model credentials, enterprise code, or a private knowledge base.
+
+## 中文复算说明
+
+此包配套刘恒《游戏买量广告视频的细粒度事实识别与叙事偏差纠正》。解压后在目录内使用 Python 3.9 或更高版本执行上方命令，无需安装第三方库。结果可与 `expected.txt` 对照。
+
+1. 表 1 按同一批 14 个变化复算自由描述与自主枚举。空白表示缺少该端线索，0 是有效帧号。Y、P、M、X 依次表示完整、部分、未述和冲突。只有 Y 计为完整。
+2. 表 2 给出同一属性的原陈述、改错句、开放问题与原回答。原校验器的处理条数另列，不能用来推断视觉准确率。
+3. 表 3 和表 4 从归档差异矩阵重新求解对应。位置和外观参与分配，核读身份和黄边标签只在评分时读取。补充图对单独计算。0.14 是看过结果后加入的检查。事件表中的帧号只在各自片段内有效。
+4. 自动定位另按原程序的输出复评。第 155 帧的两处不清晰黄边在参照里标为未知，不用程序的二值预测替代。与主分析有重叠，不把两组加总。
+
+可复算的是已有观测上的判定和计数。未收录原始视频和企业环境，不能重新进行看图推理或独立确认视觉标注。

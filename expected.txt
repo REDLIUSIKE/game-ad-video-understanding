@@ -1,0 +1,61 @@
+Free captions: neither, pre only, post only, both: [10, 2, 2, 0]
+Added endpoints: [('T1', '3', 'after'), ('T2', '2', 'after'), ('T3', '1', 'after'), ('T3', '4', 'after')] Lost endpoints: []
+T1 neither, pre only, post only, both; two reports: [2, 0, 1, 1] [1, 1]
+T2 neither, pre only, post only, both; two reports: [3, 0, 2, 0] [0, 0]
+T3 neither, pre only, post only, both; two reports: [3, 0, 1, 1] [0, 0]
+all neither, pre only, post only, both; two reports: [8, 0, 4, 2] [1, 1]
+Validator input, retained, sentence additions, clause additions: [87, 68, 1, 4]
+Original endorsed, altered endorsed, open matches: [4, 2, 4]
+
+ main   links | both borders known | changed | full pairs
+fixed position 28/36 23/28 8/12 11/14
+   errors (first, second, source) -> prediction: {('160', '165', 'A'): 'B', ('160', '165', 'B'): 'C', ('160', '165', 'C'): '-', ('150', '170', 'A'): 'B', ('150', '170', 'B'): 'C', ('160', '170', 'A'): 'B', ('160', '170', 'B'): 'C', ('160', '170', 'C'): '-'}
+fixed appearance 34/36 26/28 12/12 12/14
+   errors (first, second, source) -> prediction: {('480', '570', 'F'): '-', ('570', '600', 'F'): '-'}
+fixed joint 34/36 26/28 12/12 12/14
+   errors (first, second, source) -> prediction: {('480', '570', 'F'): '-', ('570', '600', 'F'): '-'}
+aligned appearance 32/36 24/28 10/12 12/14
+   errors (first, second, source) -> prediction: {('450', '480', 'D'): 'E', ('450', '480', 'E'): 'D', ('480', '570', 'D'): 'E', ('480', '570', 'E'): 'D'}
+aligned joint 36/36 28/28 12/12 14/14
+Gain: [('480', '570', 'F'), ('570', '600', 'F')]
+Loss: []
+fixed joint at 0.08: 32/36
+aligned joint at 0.08: 36/36
+fixed joint at 0.10: 34/36
+aligned joint at 0.10: 36/36
+fixed joint at 0.12: 35/36
+aligned joint at 0.12: 36/36
+fixed joint at 0.14: 36/36
+aligned joint at 0.14: 36/36
+
+ extra   links | both borders known | changed | full pairs
+fixed position 3/6 3/5 0/2 1/2
+   errors (first, second, source) -> prediction: {('157', '167', 'A'): 'B', ('157', '167', 'B'): 'C', ('157', '167', 'C'): '-'}
+fixed appearance 5/6 4/5 2/2 1/2
+   errors (first, second, source) -> prediction: {('465', '585', 'F'): '-'}
+fixed joint 5/6 4/5 2/2 1/2
+   errors (first, second, source) -> prediction: {('465', '585', 'F'): '-'}
+aligned appearance 6/6 5/5 2/2 2/2
+aligned joint 6/6 5/5 2/2 2/2
+Gain: [('465', '585', 'F')]
+Loss: []
+fixed joint at 0.08: 5/6
+aligned joint at 0.08: 6/6
+fixed joint at 0.10: 5/6
+aligned joint at 0.10: 6/6
+fixed joint at 0.12: 6/6
+aligned joint at 0.12: 6/6
+fixed joint at 0.14: 6/6
+aligned joint at 0.14: 6/6
+
+Single-row detector: rescored predictions
+No panel 15 -> 15 / 15
+  repaired [] lost []
+Centers 21 -> 21 / 21
+  repaired [] lost []
+Scorable borders 19 -> 19 / 19
+  repaired [] lost []
+Links 22 -> 24 / 24
+  repaired [('145-150', 'A'), ('145-150', 'B')] lost []
+Links and both states 13 -> 15 / 15
+  repaired [('145-150', 'A'), ('145-150', 'B')] lost []

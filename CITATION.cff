@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+type: dataset
+message: "Please cite the research manuscript when using these data or the accompanying analysis."
+title: "Game Ad Video Understanding — Evidence and Reproduction Code"
+authors:
+  - family-names: Liu
+    given-names: Heng
+    affiliation: Independent Researcher, Chengdu, China
+repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
+url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
+version: "14"
+keywords:
+  - game advertising
+  - video understanding
+  - user acquisition
+  - object correspondence
+  - visual fact verification
+preferred-citation:
+  type: unpublished
+  title: "Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition"
+  authors:
+    - family-names: Liu
+      given-names: Heng
+  year: 2026
+  notes: "Exploratory research manuscript, version 14."
+  url: https://github.com/REDLIUSIKE/game-ad-video-understanding
