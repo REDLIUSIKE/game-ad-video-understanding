@@ -1,5 +1,24 @@
 # Evidence and data dictionary
 
+## Paired comparisons
+
+Start with `overview.csv`. The six rows summarize different questions about the same archived observations. The two conditions are paired on the same items. Never add the rows or average their rates. In the Hub viewer choose the `overview` configuration for this table or `matches` for the original 42 item-level decisions. The older configuration names remain available.
+
+| Rows | Criterion | Input records | Manuscript |
+| --- | --- | --- | --- |
+| 1–2 | Both state cues present, then a complete account under the regular summary prompt | events.csv | Table 1 |
+| 3 | Attribute agrees with its provisional label | attributes.csv | Table 2 |
+| 4 | Complete detail in the final text | reports.csv | Table 6 |
+| 5–6 | Correct source-icon assignment, including valid no-match decisions | matches.csv, main only | Tables 4–5 |
+
+For each row, baseline_hits = kept + lost and variant_hits = kept + gained. The denominator n equals kept + gained + lost + neither. Partial report entries fail the completeness test. The last row uses the post hoc 0.14 fixed-window threshold against 0.10 for local alignment. Rebuild the six rows with `python build_overview.py` or verify them in place with `python build_overview.py --check`.
+
+## 怎样读汇总表
+
+每行只比较同一批记录上的两种做法。先看两组分别达标多少项，再看 gained 和 lost。以第 4 行为例，原来写全 7 项，后来保住 5 项、增加 1 项、丢失 2 项，另有 2 项始终不完整。两列相减得到的净变化会掩盖这两项损失。第 6 行的简单基线是在看到错误后才放宽阈值，须与第 5 行分开看。
+
+默认预览为 overview，原来的明细仍在 matches。用脚本读取图标记录时请显式选择 matches，分片名为 observations。逐项统计可以复算，不包含重新推理所需的原始视频。
+
 ## Per-icon assignments
 
 The file `matches.csv` is derived by `build_matches.py` from `windows.csv`, `distances.csv` and `reference.csv`. The reference labels are joined only after assignment. To verify the file without changing it, run `python build_matches.py --check`. The 42 rows count 36 main decisions and six supplementary decisions. The equal number of windows in `windows.csv` is coincidental. Windows are indexed by frame and can participate in multiple pairs.
@@ -25,7 +44,7 @@ The prediction columns are target IDs. Compare each with `reference_target` to s
 
 `paired_result` 比较同一位置择优规则下的原位法和局部对齐法。保住原有正确、补回、改错和两者都错分别记作 `retained`、`corrected`、`lost` 和 `both_wrong`。其中 `fixed_joint_posthoc` 只供核对事后放宽阈值的结果，不参与该列判定。
 
-## Verification, time, and token use in v15
+## Verification, time, and token use in v16
 
 The assessment uses different units at different stages. Keep the comparisons separate.
 
@@ -53,10 +72,12 @@ Companion data for *Fine-Grained Factual Recognition and Narrative Bias Correcti
 
 ## Reproduce the tables
 
-Extract all files together. Run the following command from this directory with Python 3.9 or later. The script uses only the standard library and makes no network or model calls.
+Extract all files together. Run the following commands from this directory with Python 3.9 or later. The script uses only the standard library and makes no network or model calls.
 
 ```sh
 python reproduce.py
+python build_matches.py --check
+python build_overview.py --check
 ```
 
 Compare the output with `expected.txt`. The script recomputes counts from labels, solves the one-to-one assignments from distance matrices, and scores the original and revised single-row detector predictions. It does not decode videos, rerun the original models, confirm the image labels independently, or regenerate the distances. All CSV files are UTF-8. The source statements and event labels are in Chinese.
@@ -64,9 +85,9 @@ Compare the output with `expected.txt`. The script recomputes counts from labels
 ## Data and units
 
 - **Table 1** uses `events.csv`. Each row is one reference change. Frame indices start at zero within each opening. The unprefixed fields correspond to enumeration. Fields starting with `free_` correspond to free description. An empty endpoint means no cue was credited. A literal 0 is a cue in the first frame. Only Y counts as an exact report. P, M, and X mark partial, missing, and conflicting accounts. A clue for the later state can appear after the first frame where the change was visible. Three text-dependent changes were separated after the original task.
-- **Section 3 and Table 3** use `validation.csv` and `checks.csv`. The first file contains archived parser counts for two responses. The second contains four pairs of image claims and the four later open questions. A 1 under a decision means the claim was accepted. A 1 in the last column means the answer agreed with the review for the changed attribute. These are four attributes, not independent sets of positive and negative scenes.
+- **Section 5.4 and Table 3** use `validation.csv` and `checks.csv`. The first file contains archived parser counts for two responses. The second contains four pairs of image claims and the four later open questions. A 1 under a decision means the claim was accepted. A 1 in the last column means the answer agreed with the review for the changed attribute. These are four attributes, not independent sets of positive and negative scenes.
 - **Figure 1 and Tables 4–5** use `windows.csv`, `distances.csv`, and `reference.csv`. Distances are normalized RGB differences rounded to five decimals. Fixed uses no shift. Aligned uses a radius of three grid cells. Slots in the distance file are one-based in the order of windows within a frame. Centers are in screen pixels. Cropped icons can have centers outside the frame. Reference letters identify icons within each sequence. Border values are 1 for highlighted, 0 for unhighlighted, and ? for unresolved. They must be read as strings, preserving leading zeros. The labels are used after assignment only. The main subset has 36 source decisions across 14 pairs. The extra subset has six decisions across two pairs from the same ad.
-- **Section 7.2** uses `localization.json` with the same reference and windows. The arrays under frames give the detected center x, center y, radius and binary border flag. Arrays under assignments give zero-based destination slots in source order. A value of −1 means no match. Frames 0 through 140 are negative controls for this specific layout. The accepted center error is at most the reference radius. Binary outputs for the two ambiguous borders in frame 155 are excluded from border scoring. The single-row detector study overlaps with the main comparison. The matching test, detector test, and event test have different denominators.
+- **Section 6.5** uses `localization.json` with the same reference and windows. The arrays under frames give the detected center x, center y, radius and binary border flag. Arrays under assignments give zero-based destination slots in source order. A value of −1 means no match. Frames 0 through 140 are negative controls for this specific layout. The accepted center error is at most the reference radius. Binary outputs for the two ambiguous borders in frame 155 are excluded from border scoring. The single-row detector study overlaps with the main comparison. The matching test, detector test, and event test have different denominators.
 
 ## Interpretation
 

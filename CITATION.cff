@@ -8,7 +8,7 @@ authors:
     affiliation: Independent Researcher, Chengdu, China
 repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
 url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
-version: "15"
+version: "16"
 keywords:
   - game advertising
   - video understanding
@@ -22,5 +22,5 @@ preferred-citation:
     - family-names: Liu
       given-names: Heng
   year: 2026
-  notes: "Exploratory research manuscript, version 14."
-  url: https://github.com/REDLIUSIKE/game-ad-video-understanding
+  notes: "Exploratory research manuscript, version 16."
+  url: https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md

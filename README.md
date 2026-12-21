@@ -1,72 +1,73 @@
 # Game Ad Video Understanding
 
-**Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition**  
-Heng Liu · Independent Researcher · Chengdu, China · Research manuscript v15 · December 2026
+**Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition**
 
-[Read online](paper-en.md) · [中文全文](paper-zh.md) · [English PDF](paper-en.pdf) · [中文 PDF](paper-zh.pdf) · [中文介绍](#中文介绍) · [Hugging Face dataset](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding) · [Data dictionary](DATA.md)
+游戏买量广告视频的细粒度事实识别与叙事偏差纠正
 
-A model can correctly describe the highlight in two frames and still assign it to the wrong card. We ask what the initial record preserved, whether a verifier can reject a conflicting detail, and how to keep a changing state attached to the right object.
+[Read the paper](paper-en.md) · [中文全文](paper-zh.md) · [English PDF](paper-en.pdf) · [中文 PDF](paper-zh.pdf) · [Paired results](overview.csv) · [Reproduction guide](DATA.md) · [Hugging Face dataset](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding)
 
-## Three more answers, one fewer complete fact
+Heng Liu, Independent Researcher, Chengdu, China
 
-On one development ad, asking two questions about the same image in one request raised agreement with provisional labels from **8/16 to 11/16**. None of the original eight correct answers was lost. Verification used **32.4% fewer tokens** and **25.5% less summed request time**. Three gains concerned the weapon, including one correct acknowledgment of uncertainty.
+Research manuscript v16, December 2026. This exploratory study has not been peer reviewed.
 
-At the end of the description process, full coverage fell from **7/10 to 6/10**. Total tokens fell 8.5%, while summed request time rose 3.0%. Calls overlapped, so these are sums of request durations. The separate requests also returned token scores. See the [16 judgments](attributes.csv), [request measurements](requests.csv) and [ten report items](reports.csv).
+**What happens between seeing a detail and reporting it correctly?** A game ad can cut from a live actor to combat and a reward screen in seconds. A model may misread an object, lose track of it as the interface moves, or drop a verified detail while writing the final account. We trace a claim back to the frames that support it and check which facts survive each step.
 
-## One transition, two possible accounts
+**这篇论文研究什么？** 游戏买量广告常把真人剧情、战斗和奖励界面剪在一起。道具会突然变形，人物可能被特效遮住。同一位置上的卡片换了，模型却可能写成“原来的卡片一直亮着”。我们研究怎样让模型认准每张采样画面中的对象和状态，跨帧找回同一对象，并把看对的细节完整写进报告。
 
-| Displayed frame | Highlighted icon | Location of icon B | Border of B |
-| --- | --- | --- | --- |
-| 150 | A | Right | Off |
-| 160 | B | Center | On |
-| 170 | C | Left | Off |
+## The main finding · 主要发现
 
-![Icon B loses its highlight as the panel moves](positions.png)
+In one development ad, asking two questions about the same image together preserved all eight previously correct attribute answers and added three. The final report told a different story. It gained one complete detail and lost two that had been complete before.
 
-From frame 160 to 170, a position-only assignment connects B to C. Both have bright borders in their respective frames, so that assignment suggests the highlight persisted. Matching the same icon shows that B lost its highlight. See [the three observations](paper-en.pdf#page=6) and the rows for frames 160 and 170 in [the assignment table](matches.csv).
+**复核多答对了 3 项，最终描述却少写全了 1 项。** 两个阶段检查的内容不同。前者核对 16 个属性答案，后者逐项检查 10 条报告事实。我们的对照表分别标出新增和丢失，让读者可以回查每一项。
 
-## What we measured
+| Stage on the same ad | Separate questions | Grouped questions | Tokens | Sum of request durations |
+| --- | ---: | ---: | ---: | ---: |
+| [Attribute checks](attributes.csv) | 8/16 | 11/16 | −32.4% | −25.5% |
+| [Complete facts in the report](reports.csv) | 7/10 | 6/10 | −8.5% | +3.0% |
 
-| Question | Evidence | Limit |
-| --- | --- | --- |
-| Did the description retain both states? | On 14 changes from three ad openings, object-by-object enumeration preserved the four cues in free captions and added four later states. Only two changes had both cues. | Both text-only summaries recovered the same one event. |
-| Can a verifier distinguish opposite attributes? | It accepted four supported claims and two of four altered claims. | The four follow-up questions were written after seeing the errors. |
-| Did alignment correct identity assignments? | Given icon windows at a distance threshold of 0.10, the fixed spatial baseline got 34/36. With alignment it got 36/36. | Both already matched all 12 changes in highlight. At a post-hoc threshold of 0.14 the baseline also got 36/36. |
+The first row covers verification. The second includes initial observation, verification and writing. Some [requests](requests.csv) overlapped. Their summed durations differ from user waiting time. Separate questions also requested token scores, so the comparison cannot isolate the effect of grouping.
 
-The two corrections concern the same icon in two pairs sharing frame 570. These observations are dependent. The study uses AI-assisted labels without independent human validation. It does not estimate the accuracy of whole-ad narratives or performance on unseen games.
+## Following the same object · 认回同一张卡片
 
-## Models used in the experiments
+![Three observations of moving game cards. B moves left and loses its highlight as C lights up.](positions.png)
 
-For the local experiments, we used [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) from [Qwen](https://huggingface.co/Qwen) to describe sampled frames and test whether identical requests could reuse an earlier answer. With [DeepSeek](https://huggingface.co/deepseek-ai) Flash, we tested how asking two questions about one image together affected individual answers and the final description. Each comparison holds the model fixed.
+**Frame 160 → 170.** The bright border moves from card B to card C. Tracking the interior pattern shows that B moved left and lost its highlight. A position-based match links B to C and makes the highlight look continuous. [Inspect the assignments](matches.csv) or read [Section 6](paper-en.md).
 
-## Reproduce the analysis
+第 160 帧亮着的是中央的 B。到第 170 帧，B 已经移到左侧，黄边也消失了。此时亮着的是右侧的 C。两帧都说“有卡片高亮”并没有说错，却漏掉了高亮发生切换。
 
-Download this repository and run the following from its root with Python 3.9 or later. No packages, network connection or inference service are required.
+At the original 0.10 threshold, local alignment with a spatial tie-break recovered two of 36 identity assignments. Both involved icon F in pairs sharing frame 570. Neither involved a highlight change. After inspecting the errors, raising the fixed method’s threshold to 0.14 also yielded 36/36. The example above illustrates the task. The two recovered links are separate cases.
+
+## Method and evidence · 方法与证据
+
+1. **Describe each sampled frame.** The model lists objects and states without a preset inventory. Across three ad openings, enumeration retained four additional state cues. One more change reached the final report in full. [14 visual changes](events.csv)
+2. **Recheck visible properties.** A verifier accepted all four supported descriptions and two of four altered versions. Four open questions, written after the errors were known, recovered the reviewed values. [Contradictory claims](checks.csv)
+3. **Match before linking states.** Compare the visible parts of each icon, then use displacement to distinguish similar candidates. Read the changing border only after establishing identity. [Matching inputs](distances.csv)
+4. **Audit what reaches the report.** Count complete facts gained and lost on the same items. Check the cost of the entire workflow before choosing a cheaper step. [Six paired comparisons](overview.csv)
+
+三条广告开场各抽取 6 张画面，模型逐张自主枚举。另一条开发广告用于属性核验、卡片对应与报告复查。文字和数值依赖项单列。样本来自少数广告，部分画面重复使用，标注由 AI 辅助完成，尚无独立人工盲评。现有结果不能推断新游戏上的整片准确率，也没有测量投放回报。
+
+## Models and exact reuse
+
+We used [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) from [Qwen](https://huggingface.co/Qwen) locally for the initial description experiment and a separate reuse test. [DeepSeek](https://huggingface.co/deepseek-ai) Flash handled the verification and report comparison. Each comparison holds the model fixed.
+
+Reusing identical requests reduced local calls from 60 to 51. All 30 paired decisions agreed, with 15.0% fewer tokens and 13.4% less cumulative local time. Agreement measures reproducibility of the choices. This test includes reading-dependent questions and does not establish their correctness. [Local trial records](reuse.csv)
+
+## Reproduce the analysis · 复算
+
+Run these commands from the repository root with Python 3.9 or later. They use the standard library. No model download or API key is needed.
 
 ```bash
 python reproduce.py
 python build_matches.py --check
+python build_overview.py --check
 ```
 
-The first command recomputes the paper tables from archived labels and distances. Compare its output with [expected.txt](expected.txt). The second reconstructs all 42 assignment rows and checks them against [matches.csv](matches.csv). Filter by `cohort = main` for the 36 main decisions. The six additional decisions are from the same ad.
+Compare the first output with [expected.txt](expected.txt). The next two commands verify the 42 icon decisions and the six summary comparisons. [DATA.md](DATA.md) defines each unit and maps the records to the manuscript tables. The raw videos, private prompts and inference infrastructure are excluded. These files reproduce the analysis from archived observations.
 
-The [dataset card](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding) organizes these records into separate configurations. The [file checksums](SHA256SUMS) identify the shared version on both platforms. Raw videos, credentials, private inference infrastructure and proprietary knowledge bases are excluded.
+第一条命令复算论文中的统计结果，后两条逐项检查图标对应表和汇总表。只读复算无需联网。每个表的统计单位不同，不能把行数相加当作视频数。
 
-## 中文介绍
-
-**《游戏买量广告视频的细粒度事实识别与叙事偏差纠正》**  
-刘恒 · 独立研究者 · 中国成都
-
-游戏买量素材自动拆解需要认清每一张采样图里的对象和状态，再把同一对象的变化连起来。以第 160 帧和第 170 帧为例，两张画面都有卡片高亮。如果只看位置，原卡片会被误记为持续高亮。跟随它的图案才能看清，它已经移到左边，黄边也消失了。
-
-研究按变化事件、可见属性和跨帧对象分别核对。首次观察不预设对象清单，字幕与数值识别单独处理。逐项报告新增正确、原有正确项丢失和不可判情形，避免总分掩盖改错。
-
-同一张图合并复核两项属性后，16 项判断从答对 8 项增至 11 项，词元减少 32.4%，各次请求耗时之和减少 25.5%。从看图算到成稿，词元仍节省 8.5%，累计请求耗时增加 3.0%，完整写出的事实从 7/10 降到 6/10。另一次本机实验中，复用完全相同的请求使 30 对判断保持一致，词元减少 15.0%，累计时间减少 13.4%。
-
-[在线阅读中文全文](paper-zh.md) · [中文稿](paper-zh.pdf) · [逐项核对表](matches.csv) · [复算说明](DATA.md) · [配套数据集](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding)
-
-目前是探索性研究，尚无独立人工盲评。给定位置时找回的两个对应都来自同一图标，不能据此断言整条广告理解准确率提高。
+[File checksums](SHA256SUMS) · [Inspect the 42 icon decisions](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/viewer/matches/observations)
 
 ## Citation
 
-Liu, Heng. 2026. *Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition.* Research manuscript, v15. See [CITATION.cff](CITATION.cff).
+Liu, Heng. 2026. *Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition*. Exploratory research manuscript, v16. [Citation metadata](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/CITATION.cff).
