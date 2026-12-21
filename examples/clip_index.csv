@@ -1,0 +1,6 @@
+file_name,clip,scene,source,first_frame,last_frame,fps,frames,duration_seconds,observation_frames,main_icon_frames,extra_icon_frames,paper,scene_zh,video_url
+T1.mp4,T1,Two rooms and a change in posture,T1,0,50,30,51,1.7,0 10 20 30 40 50,none,none,"§5, A1",双房间里的人物起身,https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4
+T2.mp4,T2,Combat effects and the monster,T2,0,50,30,51,1.7,0 10 20 30 40 50,none,none,"§5, A1",战斗特效和怪物的可见变化,https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4
+T3.mp4,T3,Red pen moving across a puzzle,T3,0,50,25,51,2.04,0 10 20 30 40 50,none,none,"§5, A1",红笔在数字格上移动,https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4
+T4a.mp4,T4a,Attribute checks and moving cards,T4,0,175,30,176,5.8667,0 10 20 30 40 50 60 70 80 90 100 110 120 130 140 150 160,145 150 155 160 165 170 175,157 167,"§6, B1",属性复核与卡片高亮切换,https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4
+T4b.mp4,T4b,Matching icons across a grid,T4,420,600,30,181,6.0333,none,420 450 480 570 600,465 585,B1,多排卡片的跨帧对应,https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4

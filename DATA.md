@@ -1,5 +1,25 @@
 # Evidence and data dictionary
 
+## 对照视频和原始回答 / Inspect the recordings
+
+从 [实验过程](PROCESS.md) 选择片段。下载完整目录后可直接打开 `examples/index.html`。也可单独下载回放包，解压后离线打开里面的 HTML。片段来自获准分享的四条广告，保留原片帧率和采样点之间的画面，去掉了音轨。第 4 条分成两个不连续的区间。检查像素细节时请用归档图片，播放视频经过转码。
+
+The [study walkthrough](PROCESS.md) links the recordings to the original observations. The two metadata tables use file names relative to their own folders. The Hub indexes add public media URLs. All indices refer to the source ad and start at zero.
+
+| Hub configuration | File | What one row represents |
+| --- | --- | --- |
+| clips | `examples/clip_index.csv` | One of five excerpts. Both endpoints are included. Frame lists record first-pass images and the separate card study. |
+| frame_index | `examples/frame_index.csv` | One of 49 unique archived images. Two images served both studies. The nine crops are separate. |
+| frame_replies | `examples/observations.csv` | One of 36 replies to a single image from T1–T3. The image path is relative to `examples/`. |
+| summaries | `examples/summaries.csv` | One of 12 text-only reports. Join each to its six first-pass replies by clip and policy, in frame order. |
+| prompts | `examples/instructions.csv` | A local instruction for observation or summarization. |
+
+原片时刻和片内时刻分别记为 `source_ms` 和 `clip_ms`。在 T4b 中，第 420 帧对应片段的第 0 毫秒。字段 `observation=1` 指首轮看图使用的图片，包括单张调用和一次传入多张图的情形。`icon_set` 区分主要和补充匹配帧，`none` 表示不适用。若有局部图，`crop` 给出 `examples/crops/` 中的文件名。图像和视频本地索引另存为 `examples/frames/metadata.csv` 和 `examples/videos/metadata.csv`。
+
+For each first-pass reply, `answer` preserves the returned text. The summary used `passed_to_summary`. Itemized responses used only rows with two separators and discarded the final line on a length stop. The two such replies occurred at T2 frame 40 and T3 frame 0. Four final reports also stopped at the length cap. In both tables, `stop=length` flags the affected generations. The T4 enterprise comparison releases item-level decisions and costs only, alongside its visual evidence.
+
+Run `python check_examples.py` with the media files present. It checks the example file hashes, the frame-to-clip mapping, the text passed to the summaries and the recorded costs. The root checksum file covers the common files shared by both hosts. The two homepages differ.
+
 ## API calls and inference costs / 调用与推理开销
 
 The records support the manuscript *Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding*, v18. The costs table combines archived logs. It contains no new model runs.
@@ -48,7 +68,7 @@ For each row, baseline_hits = kept + lost and variant_hits = kept + gained. The 
 
 每行只比较同一批记录上的两种做法。先看两组分别达标多少项，再看 gained 和 lost。以第 4 行为例，原来写全 7 项，后来保住 5 项、增加 1 项、丢失 2 项，另有 2 项始终不完整。两列相减得到的净变化会掩盖这两项损失。第 6 行的简单基线是在看到错误后才放宽阈值，须与第 5 行分开看。
 
-默认预览为 overview，原来的明细仍在 matches。用脚本读取图标记录时请显式选择 matches，分片名为 observations。逐项统计可以复算，不包含重新推理所需的原始视频。
+默认预览为 overview，原来的明细仍在 matches。用脚本读取图标记录时请显式选择 matches，分片名为 observations。逐项统计可以复算，片段及对应原帧见上方索引。
 
 ## Per-icon assignments
 
@@ -106,6 +126,7 @@ Companion data for *Optimizing Multimodal Large Language Model Inference for Gam
 Extract all files together. Run the following commands from this directory with Python 3.9 or later. The script uses only the standard library and makes no network or model calls.
 
 ```sh
+python check_examples.py
 python audit_calls.py --check
 python audit_events.py --check
 python reproduce.py
@@ -126,7 +147,7 @@ Compare the output of `python reproduce.py` with `expected.txt`. The script reco
 
 The alignment step was introduced after observing failures near frame 570. The spatial tie-break allows an extra total cost of 0.02 times the number of matches. The original distance thresholds are 0.08, 0.10, and 0.12. We added 0.14 after inspecting errors in the fixed comparison. Both methods with spatial tie-breaking match all 36 icons at 0.14. The two extra correct links at 0.10 both concern the same unchanged icon. No improvement was observed over the fixed spatial baseline on the 12 highlighted-border changes.
 
-These are dependent observations, with AI-assisted reference labels and no independent blinded human judgment. The package does not include third-party images, video, model credentials, enterprise code, or a private knowledge base.
+These are dependent observations, with AI-assisted reference labels and no independent blinded human judgment. The media are shared with permission for inspection of the study. All underlying media rights remain with their respective holders. No additional license is granted for reuse. Full source ads, service credentials, internal logs, enterprise code and private knowledge bases are excluded.
 
 ## 中文复算说明
 
@@ -137,4 +158,4 @@ These are dependent observations, with AI-assisted reference labels and no indep
 3. 表 B1 从归档差异矩阵重新求解对应。位置和外观参与分配，核读身份和黄边标签只在评分时读取。补充图对单独计算。0.14 是看过结果后加入的检查。事件表中的帧号只在各自片段内有效。
 4. 自动定位另按原程序的输出复评。第 155 帧的两处不清晰黄边在参照里标为未知，不用程序的二值预测替代。与主分析有重叠，不把两组加总。
 
-可复算的是已有观测上的判定和计数。未收录原始视频和企业环境，不能重新进行看图推理或独立确认视觉标注。
+可用片段和归档帧检查视觉标注，并复算已有判定和计数。脚本不重新调用模型。原片未整条发布，企业推理环境未公开。

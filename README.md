@@ -8,6 +8,18 @@
 
 Heng Liu · Independent Researcher, Chengdu, China · Research manuscript v18 · December 2026 · Not peer reviewed
 
+## 实验回放 / Watch the experiments
+
+**[查看研究过程 / Study walkthrough](PROCESS.md)** · **[下载交互回放 / Download offline replay](https://github.com/REDLIUSIKE/game-ad-video-understanding/raw/main/examples/Game-Ad-Study-Replay.zip)** · [逐图回答 / Frame replies](examples/observations.csv) · [最终描述 / Reports](examples/summaries.csv)
+
+点击画面打开视频。先看 T1 第 30 和 50 帧。人物已经坐起来了，为什么一份描述还写着“蜷缩着”？下载回放包，解压后打开 HTML，就能对照原帧、模型回答和最后的评分。
+
+| [▶ T1 · 人物起身](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4) | [▶ T2 · 战斗特效](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4) | [▶ T3 · 红笔移动](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4) | [▶ T4a · 高亮切换](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4) | [▶ T4b · 多排图标](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4) |
+| --- | --- | --- | --- | --- |
+| [![Posture](examples/frames/T1-050.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4) | [![Effects](examples/frames/T2-020.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4) | [![Red pen](examples/frames/T3-010.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4) | [![Highlight](examples/frames/T4-160.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4) | [![Icon grid](examples/frames/T4-450.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4) |
+
+Select a still to open one of five silent excerpts from four ads. The bilingual replay pairs the images with the archived responses and ratings. Extract the ZIP and open the HTML file offline. T4a and T4b show different portions of one ad.
+
 ## Can fewer API calls preserve the facts in a game ad?
 
 Imagine a row of cards sliding across the screen. One card is highlighted before the move and one after. Did the same card stay lit? A model can answer both frame-level questions correctly yet describe the switch incorrectly.
@@ -45,6 +57,7 @@ The lines follow the same interior pattern across frames. Gold rings show the ch
 Run in a local copy using Python 3.9 or later. These scripts use the standard library and make no inference requests.
 
 ```sh
+python check_examples.py
 python audit_calls.py --check
 python audit_events.py --check
 python reproduce.py
@@ -52,7 +65,7 @@ python build_matches.py --check
 python build_overview.py --check
 ```
 
-公开记录可以复算结果。未包含原始广告、完整模型日志和企业运行环境。各实验使用不同样本和判据，不能合成一个准确率。
+五段静音片段、49 张归档帧和 9 张局部图已获准公开，素材权利归各自权利人。完整广告及企业内部日志未公开。各实验使用不同样本和判据，不能合成一个准确率。
 
 [Source dataset DOI 10.57967/hf/12639](https://doi.org/10.57967/hf/12639) · [Citation metadata](CITATION.cff)
 
