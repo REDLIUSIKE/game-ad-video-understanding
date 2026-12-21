@@ -35,6 +35,10 @@ From frame 160 to 170, a position-only assignment connects B to C. Both have bri
 
 The two corrections concern the same icon in two pairs sharing frame 570. These observations are dependent. The study uses AI-assisted labels without independent human validation. It does not estimate the accuracy of whole-ad narratives or performance on unseen games.
 
+## Models used in the experiments
+
+For the local experiments, we used [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) from [Qwen](https://huggingface.co/Qwen) to describe sampled frames and test whether identical requests could reuse an earlier answer. With [DeepSeek](https://huggingface.co/deepseek-ai) Flash, we tested how asking two questions about one image together affected individual answers and the final description. Each comparison holds the model fixed.
+
 ## Reproduce the analysis
 
 Download this repository and run the following from its root with Python 3.9 or later. No packages, network connection or inference service are required.
