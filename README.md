@@ -8,17 +8,7 @@
 
 Heng Liu · Independent Researcher, Chengdu, China · Research manuscript v18 · December 2026 · Not peer reviewed
 
-## 实验回放 / Watch the experiments
-
-**[查看研究过程 / Study walkthrough](PROCESS.md)** · **[下载交互回放 / Download offline replay](https://github.com/REDLIUSIKE/game-ad-video-understanding/raw/main/examples/Game-Ad-Study-Replay.zip)** · [逐图回答 / Frame replies](examples/observations.csv) · [最终描述 / Reports](examples/summaries.csv)
-
-点击画面打开视频。先看 T1 第 30 和 50 帧。人物已经坐起来了，为什么一份描述还写着“蜷缩着”？下载回放包，解压后打开 HTML，就能对照原帧、模型回答和最后的评分。
-
-| [▶ T1 · 人物起身](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4) | [▶ T2 · 战斗特效](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4) | [▶ T3 · 红笔移动](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4) | [▶ T4a · 高亮切换](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4) | [▶ T4b · 多排图标](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4) |
-| --- | --- | --- | --- | --- |
-| [![Posture](examples/frames/T1-050.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4) | [![Effects](examples/frames/T2-020.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4) | [![Red pen](examples/frames/T3-010.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4) | [![Highlight](examples/frames/T4-160.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4) | [![Icon grid](examples/frames/T4-450.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4) |
-
-Select a still to open one of five silent excerpts from four ads. The bilingual replay pairs the images with the archived responses and ratings. Extract the ZIP and open the HTML file offline. T4a and T4b show different portions of one ad.
+[公式与算例 / Equations](FORMULAS.md) · [实验过程与视频 / Study replay](PROCESS.md)
 
 ## Can fewer API calls preserve the facts in a game ad?
 
@@ -29,6 +19,12 @@ We study what a developer can change without fine-tuning a multimodal model. Eac
 ## 不微调模型，怎样调用 API 才能把广告里的变化说清楚？
 
 在一条游戏广告中，我们让模型针对同一张局部图分别回答两道题，再把两道题放进一次请求。加上最初看图和最后写作，调用从 **20 次降到 11 次**。复核多答对 3 项，成稿却少写全 1 项。翻回原记录看，复核改善的是持械状态，成稿丢掉的是两处卡片变化。
+
+对每张采样图 Iₜ，模型独立列出对象、位置和状态，得到记录 zₜ。再把记录按帧号排好，交给模型写成描述 y。
+
+$$
+z_t=M_\theta(I_t,p),\qquad y=M_\theta([(t,z_t)]_{t\in S},s)
+$$
 
 论文把同一批事实逐项配对，检查哪些变化写对了，哪些只在中间记录里出现过，哪些在写作时丢失。以下三个实验分别回答三个问题。
 
