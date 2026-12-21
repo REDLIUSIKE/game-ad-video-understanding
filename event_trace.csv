@@ -1,0 +1,15 @@
+event_id,reference,free_evidence,list_evidence,time_free,time_list,object_free,object_list
+T1-1,屋顶小股烟扩成大片烟团,after_only,after_only,partial,partial,partial,partial
+T1-2,左侧卧室顶部由无明显烟到出现烟,neither,neither,omitted,omitted,omitted,omitted
+T1-3,左侧床上人物从躺着变为起身,before_only,both,conflict,complete,conflict,complete
+T1-4,床上人物从手未遮口到举手捂嘴鼻,neither,neither,conflict,conflict,conflict,conflict
+T2-1,怪物位置由悬空到脚接近或落在地面,neither,neither,omitted,omitted,omitted,omitted
+T2-2,怪物身前从橙色火光到紫色发光符号,neither,after_only,partial,omitted,partial,partial
+T2-5,右侧从暗色圆团变为蓝白光柱,neither,neither,partial,omitted,omitted,omitted
+T2-6,蓝白光柱退去，右侧怪物又清楚可见,after_only,after_only,omitted,omitted,omitted,omitted
+T2-7,怪物红色血条由接近满条缩短到不足一半,neither,neither,omitted,omitted,omitted,omitted
+T3-1,红笔从画面右侧移到网格左上角,before_only,both,partial,partial,partial,omitted
+T3-2,右上小人绳圈从头顶到身体下方,neither,neither,omitted,partial,omitted,partial
+T3-3,左上宫左边红竖线由短变长，延到下边界,neither,neither,partial,omitted,partial,omitted
+T3-4,笔尖由左上宫左下端重新移回左上角,neither,after_only,omitted,partial,omitted,omitted
+T3-5,左边红竖线保留，上边又添一条横线形成直角,neither,neither,partial,omitted,partial,omitted

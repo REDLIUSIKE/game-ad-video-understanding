@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 type: dataset
-message: "Please cite the research manuscript when using these data or the accompanying analysis."
+message: "Cite the manuscript by version and the source dataset by DOI 10.57967/hf/12639."
 title: "Game Ad Video Understanding — Evidence and Reproduction Code"
 authors:
   - family-names: Liu
@@ -8,7 +8,7 @@ authors:
     affiliation: Independent Researcher, Chengdu, China
 repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
 url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
-version: "16"
+version: "17"
 keywords:
   - game advertising
   - video understanding
@@ -22,5 +22,5 @@ preferred-citation:
     - family-names: Liu
       given-names: Heng
   year: 2026
-  notes: "Exploratory research manuscript, version 16."
+  notes: "Exploratory research manuscript, version 17."
   url: https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md
