@@ -1,11 +1,17 @@
 # Game Ad Video Understanding
 
 **Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition**  
-Heng Liu · Independent Researcher · Chengdu, China · Research manuscript v14 · December 2026
+Heng Liu · Independent Researcher · Chengdu, China · Research manuscript v15 · December 2026
 
-[Read the paper](paper-en.pdf) · [中文论文](paper-zh.pdf) · [中文介绍](#中文介绍) · [Hugging Face dataset](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding) · [Data dictionary](DATA.md)
+[Read online](paper-en.md) · [中文全文](paper-zh.md) · [English PDF](paper-en.pdf) · [中文 PDF](paper-zh.pdf) · [中文介绍](#中文介绍) · [Hugging Face dataset](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding) · [Data dictionary](DATA.md)
 
 A model can correctly describe the highlight in two frames and still assign it to the wrong card. We ask what the initial record preserved, whether a verifier can reject a conflicting detail, and how to keep a changing state attached to the right object.
+
+## Three more answers, one fewer complete fact
+
+On one development ad, asking two questions about the same image in one request raised agreement with provisional labels from **8/16 to 11/16**. None of the original eight correct answers was lost. Verification used **32.4% fewer tokens** and **25.5% less summed request time**. Three gains concerned the weapon, including one correct acknowledgment of uncertainty.
+
+At the end of the description process, full coverage fell from **7/10 to 6/10**. Total tokens fell 8.5%, while summed request time rose 3.0%. Calls overlapped, so these are sums of request durations. The separate requests also returned token scores. See the [16 judgments](attributes.csv), [request measurements](requests.csv) and [ten report items](reports.csv).
 
 ## One transition, two possible accounts
 
@@ -15,7 +21,9 @@ A model can correctly describe the highlight in two frames and still assign it t
 | 160 | B | Center | On |
 | 170 | C | Left | Off |
 
-From frame 160 to 170, a position-only assignment connects B to C. Both have bright borders in their respective frames, so that assignment suggests the highlight persisted. Matching the same icon shows that B lost its highlight. See [the three observations](paper-en.pdf#page=5) and the rows for frames 160 and 170 in [the assignment table](matches.csv).
+![Icon B loses its highlight as the panel moves](positions.png)
+
+From frame 160 to 170, a position-only assignment connects B to C. Both have bright borders in their respective frames, so that assignment suggests the highlight persisted. Matching the same icon shows that B lost its highlight. See [the three observations](paper-en.pdf#page=6) and the rows for frames 160 and 170 in [the assignment table](matches.csv).
 
 ## What we measured
 
@@ -49,10 +57,12 @@ The [dataset card](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-unde
 
 研究按变化事件、可见属性和跨帧对象分别核对。首次观察不预设对象清单，字幕与数值识别单独处理。逐项报告新增正确、原有正确项丢失和不可判情形，避免总分掩盖改错。
 
-[中文稿](paper-zh.pdf) · [逐项核对表](matches.csv) · [复算说明](DATA.md) · [配套数据集](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding)
+同一张图合并复核两项属性后，16 项判断从答对 8 项增至 11 项，词元减少 32.4%，各次请求耗时之和减少 25.5%。从看图算到成稿，词元仍节省 8.5%，累计请求耗时增加 3.0%，完整写出的事实从 7/10 降到 6/10。另一次本机实验中，复用完全相同的请求使 30 对判断保持一致，词元减少 15.0%，累计时间减少 13.4%。
+
+[在线阅读中文全文](paper-zh.md) · [中文稿](paper-zh.pdf) · [逐项核对表](matches.csv) · [复算说明](DATA.md) · [配套数据集](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding)
 
 目前是探索性研究，尚无独立人工盲评。给定位置时找回的两个对应都来自同一图标，不能据此断言整条广告理解准确率提高。
 
 ## Citation
 
-Liu, Heng. 2026. *Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition.* Research manuscript, v14. See [CITATION.cff](CITATION.cff).
+Liu, Heng. 2026. *Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition.* Research manuscript, v15. See [CITATION.cff](CITATION.cff).

@@ -1,0 +1,11 @@
+item,criterion,separate,grouped
+1,下方金发角色持长武器且右边有球形装置,hit,hit
+2,首图蓝白晶体在角色左上,missing,hit
+3,首波后通道中下部变空,hit,hit
+4,40帧枪口附近有黄焰,hit,hit
+5,60帧第二波与中央大个体,hit,hit
+6,60帧右侧球体附近出现斜向右上蓝白晶体,missing,missing
+7,110帧黄色枪口火焰和右侧球旁蓝白晶体同时可见,missing,missing
+8,130至140帧中央大怪轮廓不再可见,hit,hit
+9,150帧暗幕加两张卡片且左卡高亮,hit,partial
+10,160帧卡组左移与原右卡高亮,hit,partial

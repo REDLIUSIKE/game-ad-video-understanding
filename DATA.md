@@ -25,6 +25,28 @@ The prediction columns are target IDs. Compare each with `reference_target` to s
 
 `paired_result` 比较同一位置择优规则下的原位法和局部对齐法。保住原有正确、补回、改错和两者都错分别记作 `retained`、`corrected`、`lost` 和 `both_wrong`。其中 `fixed_joint_posthoc` 只供核对事后放宽阈值的结果，不参与该列判定。
 
+## Verification, time, and token use in v15
+
+The assessment uses different units at different stages. Keep the comparisons separate.
+
+| File | Unit and interpretation |
+| --- | --- |
+| attributes.csv | One of two attribute checks at each of eight frames. S denotes the original state, N a different state, E an absent target, and X an unclear view. The reference is provisional. Remove cases with uncertain_label equal to 1 to reproduce the nine-item sensitivity check. The effect prompt suggested a source. Do not treat its responses as evidence of causation. |
+| requests.csv | One service request. The 39 rows include one shared observation, 18 individual requests, 9 grouped requests, 9 reversed requests, and 2 descriptions. Frame 0 is a reference and counts toward costs only. Tokens combine input and output. Duration is recorded in milliseconds and may overlap across calls. |
+| reports.csv | One of ten prespecified details in the final text. Only hit denotes full coverage. Count transitions between separate and grouped on the same row. |
+| reuse.csv | Two rows for each of 30 local pairs. The flag first marks which condition ran first. These separate local timings include lookup, inference, recording, and choice. These historical requests include some reading tasks and only test reuse. |
+| paired_costs.py | Sums the recorded calls, compares decisions and checks paired losses. The main script runs it automatically. |
+
+For Table 2, compare solo, group, and reversed separately. For Table 6, use observe + solo + description_single versus observe + group + description_group. The original single-attribute requests asked for additional token scores. An observed duration difference cannot be attributed solely to batching.
+
+The first comparison gained three judgments at frames 40, 120 and 160. The last was an acknowledgment that the attribute was unclear. The report gained item 2 and reduced items 9 and 10 to partial descriptions.
+
+## 复核和计时
+
+第 2 表的 16 项判断不含首帧。成本统计含首帧。第 6 表改用最终文本的 10 项事实，完整写出才计入。两组路径共用首次观察，各计一次。合问换序只作对照，不叠加到任何一条完整路径上。各请求可能并行，累计耗时不能当作从开始到完成的等待时间。
+
+本地复用另算 30 对任务，历史样本包含文字，不用来计算视觉识别准确率。脚本能核对归档的判断、请求量、词元和用时，不能重新测量原服务的速度。
+
 ## Companion materials
 
 Companion data for *Fine-Grained Factual Recognition and Narrative Bias Correction in Video Ads for Game User Acquisition* by Heng Liu. An exploratory study, December 2026.
@@ -42,9 +64,9 @@ Compare the output with `expected.txt`. The script recomputes counts from labels
 ## Data and units
 
 - **Table 1** uses `events.csv`. Each row is one reference change. Frame indices start at zero within each opening. The unprefixed fields correspond to enumeration. Fields starting with `free_` correspond to free description. An empty endpoint means no cue was credited. A literal 0 is a cue in the first frame. Only Y counts as an exact report. P, M, and X mark partial, missing, and conflicting accounts. A clue for the later state can appear after the first frame where the change was visible. Three text-dependent changes were separated after the original task.
-- **Section 3 and Table 2** use `validation.csv` and `checks.csv`. The first file contains archived parser counts for two responses. The second contains four pairs of image claims and the four later open questions. A 1 under a decision means the claim was accepted. A 1 in the last column means the answer agreed with the review for the changed attribute. These are four attributes, not independent sets of positive and negative scenes.
-- **Figure 1 and Tables 3–4** use `windows.csv`, `distances.csv`, and `reference.csv`. Distances are normalized RGB differences rounded to five decimals. Fixed uses no shift. Aligned uses a radius of three grid cells. Slots in the distance file are one-based in the order of windows within a frame. Centers are in screen pixels. Cropped icons can have centers outside the frame. Reference letters identify icons within each sequence. Border values are 1 for highlighted, 0 for unhighlighted, and ? for unresolved. They must be read as strings, preserving leading zeros. The labels are used after assignment only. The main subset has 36 source decisions across 14 pairs. The extra subset has six decisions across two pairs from the same ad.
-- **Section 6.2** uses `localization.json` with the same reference and windows. The arrays under frames give the detected center x, center y, radius and binary border flag. Arrays under assignments give zero-based destination slots in source order. A value of −1 means no match. Frames 0 through 140 are negative controls for this specific layout. The accepted center error is at most the reference radius. Binary outputs for the two ambiguous borders in frame 155 are excluded from border scoring. The single-row detector study overlaps with the main comparison. The matching test, detector test, and event test have different denominators.
+- **Section 3 and Table 3** use `validation.csv` and `checks.csv`. The first file contains archived parser counts for two responses. The second contains four pairs of image claims and the four later open questions. A 1 under a decision means the claim was accepted. A 1 in the last column means the answer agreed with the review for the changed attribute. These are four attributes, not independent sets of positive and negative scenes.
+- **Figure 1 and Tables 4–5** use `windows.csv`, `distances.csv`, and `reference.csv`. Distances are normalized RGB differences rounded to five decimals. Fixed uses no shift. Aligned uses a radius of three grid cells. Slots in the distance file are one-based in the order of windows within a frame. Centers are in screen pixels. Cropped icons can have centers outside the frame. Reference letters identify icons within each sequence. Border values are 1 for highlighted, 0 for unhighlighted, and ? for unresolved. They must be read as strings, preserving leading zeros. The labels are used after assignment only. The main subset has 36 source decisions across 14 pairs. The extra subset has six decisions across two pairs from the same ad.
+- **Section 7.2** uses `localization.json` with the same reference and windows. The arrays under frames give the detected center x, center y, radius and binary border flag. Arrays under assignments give zero-based destination slots in source order. A value of −1 means no match. Frames 0 through 140 are negative controls for this specific layout. The accepted center error is at most the reference radius. Binary outputs for the two ambiguous borders in frame 155 are excluded from border scoring. The single-row detector study overlaps with the main comparison. The matching test, detector test, and event test have different denominators.
 
 ## Interpretation
 
@@ -57,8 +79,8 @@ These are dependent observations, with AI-assisted reference labels and no indep
 此包配套刘恒《游戏买量广告视频的细粒度事实识别与叙事偏差纠正》。解压后在目录内使用 Python 3.9 或更高版本执行上方命令，无需安装第三方库。结果可与 `expected.txt` 对照。
 
 1. 表 1 按同一批 14 个变化复算自由描述与自主枚举。空白表示缺少该端线索，0 是有效帧号。Y、P、M、X 依次表示完整、部分、未述和冲突。只有 Y 计为完整。
-2. 表 2 给出同一属性的原陈述、改错句、开放问题与原回答。原校验器的处理条数另列，不能用来推断视觉准确率。
-3. 表 3 和表 4 从归档差异矩阵重新求解对应。位置和外观参与分配，核读身份和黄边标签只在评分时读取。补充图对单独计算。0.14 是看过结果后加入的检查。事件表中的帧号只在各自片段内有效。
+2. 表 3 给出同一属性的原陈述、改错句、开放问题与原回答。原校验器的处理条数另列，不能用来推断视觉准确率。
+3. 表 4 和表 5 从归档差异矩阵重新求解对应。位置和外观参与分配，核读身份和黄边标签只在评分时读取。补充图对单独计算。0.14 是看过结果后加入的检查。事件表中的帧号只在各自片段内有效。
 4. 自动定位另按原程序的输出复评。第 155 帧的两处不清晰黄边在参照里标为未知，不用程序的二值预测替代。与主分析有重叠，不把两组加总。
 
 可复算的是已有观测上的判定和计数。未收录原始视频和企业环境，不能重新进行看图推理或独立确认视觉标注。

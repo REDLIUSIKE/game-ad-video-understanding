@@ -8,7 +8,7 @@ authors:
     affiliation: Independent Researcher, Chengdu, China
 repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
 url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
-version: "14"
+version: "15"
 keywords:
   - game advertising
   - video understanding

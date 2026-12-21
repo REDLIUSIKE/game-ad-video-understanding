@@ -81,7 +81,7 @@ def main():
     path = ROOT / 'matches.csv'
     content = data.getvalue().encode('utf-8')
     if args.check:
-        if path.read_bytes() != content:
+        if path.read_bytes().replace(b'\r\n', b'\n') != content:
             raise SystemExit('The matches table differs from the computed rows.')
     else:
         path.write_bytes(content)

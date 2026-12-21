@@ -59,3 +59,22 @@ Links 22 -> 24 / 24
   repaired [('145-150', 'A'), ('145-150', 'B')] lost []
 Links and both states 13 -> 15 / 15
   repaired [('145-150', 'A'), ('145-150', 'B')] lost []
+
+Paired analysis: separate, grouped, corrected, lost
+all all n = 16 [8, 11, 3, 0] reversed 9
+all weapon n = 8 [4, 7, 3, 0] reversed 5
+all effect n = 8 [4, 4, 0, 0] reversed 4
+less ambiguous all n = 9 [4, 6, 2, 0] reversed 5
+less ambiguous weapon n = 7 [4, 6, 2, 0] reversed 5
+less ambiguous effect n = 2 [0, 0, 0, 0] reversed 0
+Full report [7, 6, 1, 2]
+solo calls/tokens/summed ms 18 12756 32064
+group calls/tokens/summed ms 9 8625 23901
+reversed calls/tokens/summed ms 9 7770 27747
+observe+solo+description_single calls/tokens/summed ms 20 55345 159466
+observe+group+description_group calls/tokens/summed ms 11 50635 164188
+check change in tokens and summed request time -32.4% -25.5%
+through description change in tokens and summed request time -8.5% +3.0%
+plain calls, tokens, local seconds 60 25888 15.2637
+reuse calls, tokens, local seconds 51 22002 13.2218
+All 30 paired responses and final choices agree.

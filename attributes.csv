@@ -1,0 +1,17 @@
+frame,attribute,uncertain_label,reference,separate,grouped,reversed
+20,weapon,0,S,S,S,S
+20,effect,0,E,N,N,N
+40,weapon,0,S,N,S,S
+40,effect,1,N,N,N,N
+60,weapon,0,S,S,S,S
+60,effect,1,S,S,S,S
+80,weapon,0,S,S,S,S
+80,effect,0,E,N,N,N
+100,weapon,0,S,S,S,S
+100,effect,1,E,N,S,S
+120,weapon,0,S,N,S,N
+120,effect,1,S,S,S,S
+140,weapon,0,S,N,N,N
+140,effect,1,S,S,S,S
+160,weapon,1,X,N,X,S
+160,effect,1,X,S,S,S
