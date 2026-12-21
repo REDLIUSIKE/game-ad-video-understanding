@@ -6,9 +6,9 @@
 
 [中文全文](paper-zh.md) · [中文 PDF](paper-zh.pdf) · [English text](paper-en.md) · [English PDF](paper-en.pdf) · [调用开销 / API costs](inference_costs.csv) · [复算说明 / Data guide](DATA.md) · [Hugging Face dataset](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding)
 
-Heng Liu · Independent Researcher, Chengdu, China · Research manuscript v18 · December 2026 · Not peer reviewed
+Heng Liu · Independent Researcher, Chengdu, China · Research manuscript v19 · December 2026 · Not peer reviewed
 
-[公式与算例 / Equations](FORMULAS.md) · [实验过程与视频 / Study replay](PROCESS.md)
+[工作流、公式与算例 / Workflow and equations](FORMULAS.md) · [实验过程与视频 / Study replay](PROCESS.md)
 
 ## Can fewer API calls preserve the facts in a game ad?
 
@@ -20,7 +20,7 @@ We study what a developer can change without fine-tuning a multimodal model. Eac
 
 在一条游戏广告中，我们让模型针对同一张局部图分别回答两道题，再把两道题放进一次请求。加上最初看图和最后写作，调用从 **20 次降到 11 次**。复核多答对 3 项，成稿却少写全 1 项。翻回原记录看，复核改善的是持械状态，成稿丢掉的是两处卡片变化。
 
-对每张采样图 Iₜ，模型独立列出对象、位置和状态，得到记录 zₜ。再把记录按帧号排好，交给模型写成描述 y。
+另外三条广告用来检验逐图记录。每张采样图 Iₜ 单独输入，模型自行列出对象、位置和可见状态，得到记录 zₜ。程序按帧号排好六份记录，模型只读这些文字写成描述 y。第 3 节用原图和模型回答说明这两步如何衔接。
 
 $$
 z_t=M_\theta(I_t,p),\qquad y=M_\theta([(t,z_t)]_{t\in S},s)
@@ -54,6 +54,7 @@ Run in a local copy using Python 3.9 or later. These scripts use the standard li
 
 ```sh
 python check_examples.py
+python trace_workflow.py
 python audit_calls.py --check
 python audit_events.py --check
 python reproduce.py

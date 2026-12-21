@@ -22,7 +22,7 @@ Run `python check_examples.py` with the media files present. It checks the examp
 
 ## API calls and inference costs / 调用与推理开销
 
-The records support the manuscript *Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding*, v18. The costs table combines archived logs. It contains no new model runs.
+The records support the manuscript *Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding*, v19. The costs table combines archived logs. It contains no new model runs.
 
 Run `python audit_calls.py --check` to verify the 17 rows of `inference_costs.csv` and the paired results used in Sections 5–7. Without `--check` the script regenerates that table. Time is in seconds. Empty input and output token fields indicate that only their sum was recorded. Summed request durations and local test time have different boundaries.
 
@@ -127,6 +127,7 @@ Extract all files together. Run the following commands from this directory with 
 
 ```sh
 python check_examples.py
+python trace_workflow.py
 python audit_calls.py --check
 python audit_events.py --check
 python reproduce.py
@@ -138,9 +139,12 @@ Compare the output of `python reproduce.py` with `expected.txt`. The script reco
 
 ## Data and units
 
+- **Figure 1 and Section 3.1** use four images from `examples/frames/`. Follow the clip and frame keys to `examples/observations.csv`, then the recording policy to `examples/summaries.csv`. The columns `regular` and `explicit` of `events.csv` rate the chronological and object-based reports from the itemized notes.
+- **Table C1** compares two assignments of the three icons in frames 450 and 480. Run [`python trace_workflow.py`](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/trace_workflow.py) to check the examples for equations (1)–(6). It reads the archived replies and distances, recomputes the assignments and checks the scores. It does not call the models, reconstruct cache keys or repeat the pixel measurements.
+
 - **Tables 1, 2 and A1** use `events.csv`. Each row is one reference change. Frame indices start at zero within each opening. The unprefixed fields correspond to enumeration. Fields starting with `free_` correspond to free description. An empty endpoint means no cue was credited. A literal 0 is a cue in the first frame. Only Y counts as an exact report. P, M, and X mark partial, missing, and conflicting accounts. A clue for the later state can appear after the first frame where the change was visible. Three text-dependent changes were separated after the original task.
 - **Archived parser and prompt checks outside the article** use `validation.csv` and `checks.csv`. The first file contains archived parser counts for two responses. The second contains four pairs of image claims and the four later open questions. A 1 under a decision means the claim was accepted. A 1 in the last column means the answer agreed with the review for the changed attribute. These are four attributes, not independent sets of positive and negative scenes.
-- **Figure 1 and Table B1** use `windows.csv`, `distances.csv`, and `reference.csv`. Distances are normalized RGB differences rounded to five decimals. Fixed uses no shift. Aligned uses a radius of three grid cells. Slots in the distance file are one-based in the order of windows within a frame. Centers are in screen pixels. Cropped icons can have centers outside the frame. Reference letters identify icons within each sequence. Border values are 1 for highlighted, 0 for unhighlighted, and ? for unresolved. They must be read as strings, preserving leading zeros. The labels are used after assignment only. The main subset has 36 source decisions across 14 pairs. The extra subset has six decisions across two pairs from the same ad.
+- **Figure 2 and Table B1** use `windows.csv`, `distances.csv`, and `reference.csv`. Distances are normalized RGB differences rounded to five decimals. Fixed uses no shift. Aligned uses a radius of three grid cells. Slots in the distance file are one-based in the order of windows within a frame. Centers are in screen pixels. Cropped icons can have centers outside the frame. Reference letters identify icons within each sequence. Border values are 1 for highlighted, 0 for unhighlighted, and ? for unresolved. They must be read as strings, preserving leading zeros. The labels are used after assignment only. The main subset has 36 source decisions across 14 pairs. The extra subset has six decisions across two pairs from the same ad.
 - **The separate archived localization check** uses `localization.json` with the same reference and windows. The arrays under frames give the detected center x, center y, radius and binary border flag. Arrays under assignments give zero-based destination slots in source order. A value of −1 means no match. Frames 0 through 140 are negative controls for this specific layout. The accepted center error is at most the reference radius. Binary outputs for the two ambiguous borders in frame 155 are excluded from border scoring. The single-row detector study overlaps with the main comparison. The matching test, detector test, and event test have different denominators.
 
 ## Interpretation

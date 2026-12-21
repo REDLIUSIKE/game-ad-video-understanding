@@ -1,4 +1,4 @@
-"""Check media integrity and join the exported observations to manuscript v18."""
+"""Check media integrity and check the exported observations against the archived records."""
 import csv
 import hashlib
 from pathlib import Path

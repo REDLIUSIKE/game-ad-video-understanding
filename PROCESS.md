@@ -83,10 +83,15 @@ A separate local test measured agreement after exact request reuse. Nine calls w
 
 ## 6　复算与公开范围 / Reproduction and scope
 
+运行 [`python trace_workflow.py`](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/trace_workflow.py) 可依次查看式（1）至（6）使用的记录和判断。前三条广告逐图观察，第四条先一次读入 17 张图。请求复用与图标匹配分别验证，两者没有接入第四条广告的写作步骤。
+
+The trace follows six worked examples. The first three ads used independent image requests. The fourth used a single 17-image request before local checks. Reuse and icon matching were tested separately.
+
 从项目根目录执行以下命令即可核对文件、词元、时间以及逐项结果。无需安装模型。Use Python 3.9 or later from a local copy with the actual media files downloaded.
 
 ```sh
 python check_examples.py
+python trace_workflow.py
 python audit_events.py --check
 python audit_calls.py --check
 python reproduce.py
@@ -94,7 +99,7 @@ python build_matches.py --check
 python build_overview.py --check
 ```
 
-以上为第 18 版的配套资料。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。没有附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
+这些片段和记录对应第 19 版第 3 节与附录 C 的算例。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。没有附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
 
 This supplement documents existing runs. It includes research excerpts and frame images shared with permission, selected local prompts and responses, and the recorded decisions and costs from the enterprise run. It excludes full-length source ads and proprietary service logs. Rights in the underlying media remain with their respective owners. The project grants no additional media license.
 
