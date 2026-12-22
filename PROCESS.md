@@ -1,5 +1,24 @@
 # 实验回放 · Game ad study replay
 
+## 73 秒主案例 / Full-length case
+
+[原片 / Watch the video](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [中文逐项对照](case/zh.md) · [English evidence and method](case/method.md) · [请求明细 / Calls](case/calls.csv) · [三条规则 / Equations](FORMULAS.md)
+
+先看 0.67 秒和 4.00 秒台前的两位顾客，再对照 29.33 秒和 30.67 秒画面中鱼、蟹和手的位置。最后看 65.00 秒到 73.00 秒的机械鲨鱼、海龟和圆舱。各组输出均来自这条片子的新会话。
+
+| Method | Full events | Model tokens | Active seconds | Original answer |
+| --- | --- | --- | --- | --- |
+| A · 自主查看 / Autonomous | 1 of 43 | 285,889 | 89.55 | [A](case/A.txt) |
+| B · 固定抽帧 / Fixed grid | 34 of 43 | 164,128 | 123.83 | [B](case/B.txt) |
+| C · 结构化核验 / Structured | 33 of 43 | 453,487 | 467.13 | [C](case/C.txt) |
+| C2 · 事后精简 / Exploratory | 39 of 43 | 223,365 | 218.84 | [C2](case/C2.txt) |
+
+自主组的写作要求更宽泛。这里比较目标事件被成稿完整交代的次数。额外陈述的准确性要另外核对。C2 为事后补测，漏掉了 B 和 C 均写全的第 14 项。占用秒数按请求区间去重，未含准备和间歇。
+
+The open request in A allowed a broader report. Coverage counts specified events and leaves extra claims ungraded. C2 was an exploratory rerun. It missed item 14, which both B and C had covered. Active time counts overlapping request intervals once and excludes idle gaps. Run `python case/audit.py` from the root.
+
+## 补充实验 / Separate studies on other ads
+
 [播放 T1](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4) · [播放 T2](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4) · [播放 T3](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4) · [播放 T4a](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4) · [播放 T4b](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4) · [下载交互回放 / Offline replay](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/Game-Ad-Study-Replay.zip?download=true)
 
 **先看 T1 的两张图。** 同样的六张图，为什么一份成稿写对了人物从躺到坐的变化，另一份却写错了？下面可以沿着原帧、首轮回答、成稿和评分逐项核对。下载并解压回放包，打开其中的 HTML 文件即可左右切换采样帧，也能播放对应的无声片段。
@@ -83,7 +102,7 @@ A separate local test measured agreement after exact request reuse. Nine calls w
 
 ## 6　复算与公开范围 / Reproduction and scope
 
-运行 [`python trace_workflow.py`](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/trace_workflow.py) 可依次查看式（1）至（6）使用的记录和判断。前三条广告逐图观察，第四条先一次读入 17 张图。请求复用与图标匹配分别验证，两者没有接入第四条广告的写作步骤。
+运行 [`python trace_workflow.py`](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/trace_workflow.py) 可复核补充实验的记录和判断。前三条广告逐图观察，第四条先一次读入 17 张图。请求复用与图标匹配分别验证，两者没有接入第四条广告的写作步骤。
 
 The trace follows six worked examples. The first three ads used independent image requests. The fourth used a single 17-image request before local checks. Reuse and icon matching were tested separately.
 
@@ -99,8 +118,8 @@ python build_matches.py --check
 python build_overview.py --check
 ```
 
-这些片段和记录对应第 20 版第 3 节与附录 C 的算例。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。没有附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
+以下范围仅适用于补充实验。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。这四条未附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
 
-This supplement documents existing runs. It includes research excerpts and frame images shared with permission, selected local prompts and responses, and the recorded decisions and costs from the enterprise run. It excludes full-length source ads and proprietary service logs. Rights in the underlying media remain with their respective owners. The project grants no additional media license.
+The four additional ads document earlier runs. It includes research excerpts and frame images shared with permission, selected local prompts and responses, and the recorded decisions and costs from the enterprise run. This separate supplement excludes full-length source ads and proprietary service logs. Rights in the underlying media remain with their respective owners. The project grants no additional media license.
 
 [中文论文](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-zh.md) · [English manuscript](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md) · [数据说明 / Data dictionary](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/DATA.md)

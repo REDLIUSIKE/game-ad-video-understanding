@@ -1,4 +1,4 @@
-"""Trace equations (1)–(6) in the manuscript from archived records.
+"""Inspect the supplementary experiments from archived records.
 
 Run python trace_workflow.py from the repository. Python 3.9+ only.
 The examples are independent comparisons. This script reads saved replies,
@@ -9,7 +9,7 @@ from reproduce import assign, read
 
 
 def notes():
-    # Equation 1. Inspect the text actually passed to the reporting call.
+    # Inspect the text actually passed to the reporting call.
     notes_by_frame = {(r['clip'], r['frame'], r['policy']): r['passed_to_summary']
                       for r in read('examples/observations')}
     excerpts = [
@@ -18,7 +18,7 @@ def notes():
         ('T3', '0', '笔|右侧|白色笔尖指向空格'),
         ('T3', '10', '手|左上角|握着红色笔帽的笔'),
     ]
-    print('(1) Images -> notes -> report')
+    print('Images -> notes -> report')
     for clip, frame, text in excerpts:
         assert text in notes_by_frame[clip, frame, 'list']
         print(f'    {clip} frame {frame}    {text}')
@@ -35,9 +35,9 @@ def notes():
 
 
 def group():
-    # Equation 2. The reference crop counts for cost but has no scored answer.
+    # The reference crop counts for cost but has no scored answer.
     rows = list(read('requests'))
-    print('(2) Two questions about one crop, T4a')
+    print('Two questions about one crop, T4a')
     totals = []
     for arm, key in [('solo', 'separate'), ('group', 'grouped')]:
         calls = [r for r in rows if r['condition'] == arm]
@@ -63,12 +63,12 @@ def group():
 
 
 def reuse():
-    # Equation 3. Compare the archived choices. Raw cache keys are private.
+    # Compare the archived choices. Raw cache keys are private.
     rows = {(r['unit'], r['arm']): r for r in read('reuse')}
     units = {u for u, arm in rows}
     assert len(units) == 30
     assert all(rows[u, 'plain']['selected'] == rows[u, 'reuse']['selected'] for u in units)
-    print('(3) Exact request reuse, T1-10-0')
+    print('Exact request reuse, T1-10-0')
     for arm, calls, tokens in [('plain', 2, 866), ('reuse', 1, 433)]:
         r = rows['T1-10-0', arm]
         assert (int(r['calls']), int(r['tokens']), r['selected']) == (calls, tokens, 'AA')
@@ -77,30 +77,29 @@ def reuse():
 
 
 def retention():
-    # Equation 4. A partial mention does not count as a complete fact.
+    # A partial mention does not count as a complete fact.
     rows = list(read('reports'))
     before, after = ({int(r['item']) for r in rows if r[arm] == 'hit'}
                      for arm in ('separate', 'grouped'))
     assert before == {1, 3, 4, 5, 8, 9, 10} and after == {1, 2, 3, 4, 5, 8}
-    print(f'(4) Full facts    F0={sorted(before)}, F1={sorted(after)}')
+    print(f'Complete items in separate and grouped reports    {sorted(before)}, {sorted(after)}')
     print(f'    Kept {sorted(before & after)}, lost {sorted(before - after)}, '
           f'gained {sorted(after - before)}')
-    print(f'    Nonempty baseline and every fact retained? {bool(before) and before <= after}')
 
 
 def icons():
-    # Equation 5 starts at the saved RGB distances, after the pixel calculation.
+    # The comparison starts at the saved RGB distances, after the pixel calculation.
     rows = [r for r in read('distances') if r['split'] == 'main']
     edge, = (r for r in rows if (r['first'], r['second'], r['src'], r['dst'])
              == ('570', '600', '3', '3'))
     fixed, aligned = float(edge['fixed']), float(edge['aligned'])
     assert (fixed, aligned) == (0.10459, 0.05432)
-    print('(5) Frames 570 -> 600, slot 3 -> 3')
+    print('Frames 570 -> 600, slot 3 -> 3')
     print(f'    Eligible at 0.10    fixed {fixed} {fixed <= .10}, '
           f'aligned {aligned} {aligned <= .10}')
     print(f'    Later sensitivity check at 0.14    fixed {fixed <= .14}')
 
-    # Equation 6. Frame slots are in file order. The solver uses zero-based indices.
+    # Frame slots are in file order. The solver uses zero-based indices.
     left, right = ([(int(r['x']), int(r['y'])) for r in read('windows') if r['frame'] == f]
                    for f in ('450', '480'))
     costs = {(int(r['src']) - 1, int(r['dst']) - 1): float(r['aligned'])
@@ -108,7 +107,7 @@ def icons():
     swap = assign(left, right, costs, 'appearance', .10)
     keep = assign(left, right, costs, 'joint', .10)
     assert (swap, keep) == ((1, 0, 2), (0, 1, 2))
-    print('(6) Frames 450 -> 480')
+    print('Frames 450 -> 480')
     for rule, match in [('appearance', swap), ('joint', keep)]:
         values = [costs[i, j] for i, j in enumerate(match)]
         travel = sum(dist(left[i], right[j]) for i, j in enumerate(match))
