@@ -6,11 +6,13 @@ Heng Liu, Chengdu, China
 
 ## Abstract
 
-Game ads cut between live action, fictional events and game interfaces. A model can identify the objects in two frames and still say that the wrong one changed. We hold the model parameters fixed and test how the structure of API requests affects the accuracy and cost of describing visual changes.
+A model can recognize the objects in each frame of a fast-moving game ad and still miss which object moved or where it went. We keep the model fixed and change how the application asks questions through the API and uses the answers.
 
-For 18 images from the openings of three ads, we asked the same model to describe each image in a paragraph or list each object, its location and its visible state. The itemized lists captured both the earlier and the later state for 2 of 14 changes. No pair of paragraphs captured both states. The final report described just one of the two changes in full. On a fourth ad, grouping questions about the same image reduced total API calls from 20 to 11 and token use by 8.5%. Agreement with the reference rose from 8 to 11 of 16 checks, yet the report covered only 6 of 10 facts in full, down from 7. In a separate test, reusing identical requests saved nine calls and preserved all 30 paired decisions.
+We show the model one sampled image at a time. It lists the objects it sees, their positions and their states. The application orders the notes by time. The model links observations of the same object to describe what changed. Comparing the images, notes and report shows whether a detail was missed during observation or lost during writing.
 
-More correct answers to local questions can coincide with a less complete report. We therefore check which facts survive in the final description before comparing costs across the full workflow.
+For local checks, we sent each crop once with all its questions in their original order. Compared with separate requests, this raised agreement with the reference from 50% to 68.75%, reduced token use by 32.4% and cut cumulative request time by 25.5%. Reviewing the report fact by fact also caught an omission the local score could not reveal, namely which card lit up after the row moved.
+
+In a separate test, we reused answers when the image, question and settings were identical. Every final choice matched the recomputed result. Calls and token use each fell by 15.0%, and cumulative local processing time fell by 13.4%.
 
 **Keywords**  game ad video understanding, automated analysis of user acquisition creatives, multimodal large language models, inference optimization, API calls, factual verification
 

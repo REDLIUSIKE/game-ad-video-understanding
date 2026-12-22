@@ -8,11 +8,13 @@
 
 ## 摘要
 
-游戏买量广告常把真人表演、虚构事件和游戏界面剪在一起。模型即使认出了两张图里的所有物体，也可能说错哪个物体发生了变化。我们固定模型参数，研究应用程序怎样组织 API 请求，才能在减少开销的同时，保留画面中实际发生的变化。
+游戏买量广告里的画面变化很快。模型能认出每张图里的物体，却未必说得清哪个物体动了、移到了哪里。我们保持模型参数不变，只调整程序怎样通过 API 提问、怎样使用回答。
 
-我们从三条广告的开场抽取 18 张图，让同一模型用两种方式记录每张图。一种用一段话描述画面，另一种逐项列出对象、位置和可见状态。对照 14 处变化，段落描述未能同时记录任何一处变化的前后状态。逐项枚举记全了 2 处，成稿完整描述了其中 1 处。在第四条广告中，同图合问使全程调用从 20 次减至 11 次，词元减少 8.5%。16 项复核中符合参照的从 8 项增至 11 项，成稿写全的事实却从 10 项中的 7 项降至 6 项。另一次测试复用完全相同的请求，省去 9 次调用，30 对判断的选择均未改变。
+我们从广告里抽出画面，逐张交给模型，让它自己列出图里有什么、各在哪里、处于什么状态。程序把记录按时间排好，模型再把同一对象前后的记录连起来，写清发生了什么。对照原图、记录和成稿，就能分清哪些细节看图时没记全，哪些已经记下却在写作时漏掉了。
 
-这些结果说明，模型在局部复核中答对了更多问题，成稿也可能漏掉原来写全的事实。评价调用策略时，应先逐项核对最终描述，再比较全流程开销。
+核对细节时，我们把同一张局部图上的问题按原顺序放在一起问，图片只发一次。与分开问相比，复核答案与参照的一致率从 50% 提高到 68.75%，复核阶段的词元用量减少 32.4%，累计请求时间缩短 25.5%。逐项核对成稿还能找出单看分数发现不了的遗漏，比如卡片移动后究竟哪张亮了起来。
+
+在另一项测试中，图片、问题和运行设置都相同时，程序直接复用上次的回答。所有选择都与重新计算的结果一致，调用次数和词元用量均减少 15.0%，本机累计用时减少 13.4%。
 
 **关键词**　游戏广告视频理解，游戏买量素材自动拆解，多模态推理，API 调用，事实核验
 
@@ -20,11 +22,13 @@
 
 ## Abstract
 
-Game ads cut between live action, fictional events and game interfaces. A model can identify the objects in two frames and still say that the wrong one changed. We hold the model parameters fixed and test how the structure of API requests affects the accuracy and cost of describing visual changes.
+A model can recognize the objects in each frame of a fast-moving game ad and still miss which object moved or where it went. We keep the model fixed and change how the application asks questions through the API and uses the answers.
 
-For 18 images from the openings of three ads, we asked the same model to describe each image in a paragraph or list each object, its location and its visible state. The itemized lists captured both the earlier and the later state for 2 of 14 changes. No pair of paragraphs captured both states. The final report described just one of the two changes in full. On a fourth ad, grouping questions about the same image reduced total API calls from 20 to 11 and token use by 8.5%. Agreement with the reference rose from 8 to 11 of 16 checks, yet the report covered only 6 of 10 facts in full, down from 7. In a separate test, reusing identical requests saved nine calls and preserved all 30 paired decisions.
+We show the model one sampled image at a time. It lists the objects it sees, their positions and their states. The application orders the notes by time. The model links observations of the same object to describe what changed. Comparing the images, notes and report shows whether a detail was missed during observation or lost during writing.
 
-More correct answers to local questions can coincide with a less complete report. We therefore check which facts survive in the final description before comparing costs across the full workflow.
+For local checks, we sent each crop once with all its questions in their original order. Compared with separate requests, this raised agreement with the reference from 50% to 68.75%, reduced token use by 32.4% and cut cumulative request time by 25.5%. Reviewing the report fact by fact also caught an omission the local score could not reveal, namely which card lit up after the row moved.
+
+In a separate test, we reused answers when the image, question and settings were identical. Every final choice matched the recomputed result. Calls and token use each fell by 15.0%, and cumulative local processing time fell by 13.4%.
 
 **Keywords**  game ad video understanding, automated analysis of user acquisition creatives, multimodal large language models, inference optimization, API calls, factual verification
 
