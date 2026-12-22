@@ -4,16 +4,16 @@
 
 [原片 / Watch the video](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [中文逐项对照](case/zh.md) · [English evidence and method](case/method.md) · [请求明细 / Calls](case/calls.csv) · [三条规则 / Equations](FORMULAS.md)
 
-先看 0.67 秒和 4.00 秒台前的两位顾客，再对照 29.33 秒和 30.67 秒画面中鱼、蟹和手的位置。最后看 65.00 秒到 73.00 秒的机械鲨鱼、海龟和圆舱。各组输出均来自这条片子的新会话。
+先看黑背心男子拿着鱼竿离开时，红背心男子从哪里走过来。对照[核验前后的四条记录](case/trace.md)，可以看到模型原先写了什么、写稿时又收到了什么。再看[第 810 帧和第 820 帧](FORMULAS.md)，核对女摊主怎样把龙虾还给戴红头带的男子。
 
 | Method | Full events | Model tokens | Active seconds | Original answer |
 | --- | --- | --- | --- | --- |
 | A · 自主查看 / Autonomous | 1 of 43 | 285,889 | 89.55 | [A](case/A.txt) |
 | B · 固定抽帧 / Fixed grid | 34 of 43 | 164,128 | 123.83 | [B](case/B.txt) |
 | C · 结构化核验 / Structured | 33 of 43 | 453,487 | 467.13 | [C](case/C.txt) |
-| C2 · 事后精简 / Exploratory | 39 of 43 | 223,365 | 218.84 | [C2](case/C2.txt) |
+| C2 · 按变化记录 / Follow-up | 39 of 43 | 223,365 | 218.84 | [C2](case/C2.txt) |
 
-自主组的写作要求更宽泛。这里比较目标事件被成稿完整交代的次数。额外陈述的准确性要另外核对。C2 为事后补测，漏掉了 B 和 C 均写全的第 14 项。占用秒数按请求区间去重，未含准备和间歇。
+A 的写作要求更宽泛。表中只统计成稿完整描述的目标事件，其他说法要另外核实。C2 是在 B 基础上追加的补测，只改了第一轮怎样记。第 14 项中，B 和 C 写出了投料动作，C2 只写了前后状态。计时时，并行请求的重叠时段只算一次，准备和停顿不计入。
 
 The open request in A allowed a broader report. Coverage counts specified events and leaves extra claims ungraded. C2 was an exploratory rerun. It missed item 14, which both B and C had covered. Active time counts overlapping request intervals once and excludes idle gaps. Run `python case/audit.py` from the root.
 
@@ -120,6 +120,6 @@ python build_overview.py --check
 
 以下范围仅适用于补充实验。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。这四条未附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
 
-The four additional ads document earlier runs. It includes research excerpts and frame images shared with permission, selected local prompts and responses, and the recorded decisions and costs from the enterprise run. This separate supplement excludes full-length source ads and proprietary service logs. Rights in the underlying media remain with their respective owners. The project grants no additional media license.
+The supplement covers four ads from earlier runs. It includes research excerpts and frame images shared with permission, selected local prompts and responses, and the recorded decisions and costs from the enterprise run. This separate supplement excludes full-length source ads and proprietary service logs. Rights in the underlying media remain with their respective owners. The project grants no additional media license.
 
 [中文论文](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-zh.md) · [English manuscript](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md) · [数据说明 / Data dictionary](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/DATA.md)

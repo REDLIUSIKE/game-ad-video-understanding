@@ -36,9 +36,10 @@ if __name__ == "__main__":
     sample = list(schedule(0, 2195, 10, 29))
     assert len(sample) == 220 and sample[-1] == (2190, 8)
     assert sample[28:30] == [(280, 1), (290, 2)]
-    a = {("lobster","scale","red"), ("pier","sea","visible")}
-    b = {("lobster","customer","red"), ("pier","sea","visible")}
-    assert changes(a,b) == ({("lobster","customer","red")},{("lobster","scale","red")})
+    assert sample[81:83] == [(810, 3), (820, 3)]
+    a = {("lobster","held by","vendor and man"), ("lobster","color","red")}
+    b = {("lobster","held by","man alone, moving right"), ("lobster","color","red")}
+    assert changes(a,b) == ({("lobster","held by","man alone, moving right")},{("lobster","held by","vendor and man")})
     assert changes(b,None) is None
     calls = []
     def infer(*args):
@@ -46,7 +47,7 @@ if __name__ == "__main__":
         return "ok"
     observe = observer(infer, lambda raw: {"complete": raw == "ok"})
     image = [("picture","image/jpeg",b"example")]
-    for question in ["color","color","location"]:
+    for question in ["Who holds the lobster?", "Who holds the lobster?", "What color is the lobster?"]:
         observe({"model":"example"},[question],image)
     assert len(calls)==2
-    print("8 batches, 220 pictures. Only the holder changed. 2 calls for 3 requests.")
+    print("8 batches, 220 pictures. Frames 810 and 820 in batch 3. The red color is unchanged. 2 calls for 3 requests.")

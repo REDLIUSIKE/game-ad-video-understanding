@@ -2,9 +2,9 @@
 
 ## Main case, Section 4 and Tables M1–M3
 
-[Complete video and event review](case/method.md) · [中文核对表](case/zh.md) · [Event decisions](case/events.csv) · [Per-call records](case/calls.csv) · [Summary](case/summary.csv)
+[Complete video and event review](case/method.md) · [中文核对表](case/zh.md) · [Event decisions](case/events.csv) · [Per-call records](case/calls.csv) · [Summary](case/summary.csv) · [Changes during validation](case/trace.md)
 
-Run `python case/audit.py` to audit the full-length case. The `case/` files are separate from the four archived ads below. The root `events.csv` and `case/events.csv` cover different samples. The latter uses F, P, X and M for full, partial, contradiction and missing. No sums across tasks are meaningful.
+Run `python case/audit.py` to audit the full-length case. The `case/` files are separate from the four archived ads below. The root `events.csv` and `case/events.csv` cover different samples. The latter uses F, P, X and M for full, partial, contradiction and missing. The original notes use L as shorthand for C2. Published call tables cover the four completed runs in the paper. No sums across tasks are meaningful.
 
 ## 对照视频和原始回答 / Inspect the recordings
 
@@ -28,7 +28,7 @@ Run `python check_examples.py` with the media files present. It checks the examp
 
 ## API calls and inference costs / 调用与推理开销
 
-The records support the manuscript *Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding*, v21. The costs table combines archived logs. It contains no new model runs.
+The records support the manuscript *Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding*, v22. The costs table combines archived logs. It contains no new model runs.
 
 Run `python audit_calls.py --check` to verify the 17 rows of `inference_costs.csv` and the paired results used in Sections 5–7. Without `--check` the script regenerates that table. Time is in seconds. Empty input and output token fields indicate that only their sum was recorded. Summed request durations and local test time have different boundaries.
 

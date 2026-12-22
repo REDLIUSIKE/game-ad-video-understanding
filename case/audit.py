@@ -11,6 +11,7 @@ events=read("events.csv")
 calls=read("calls.csv")
 assert hashlib.sha256((ROOT/"source.mp4").read_bytes()).hexdigest()=="942d197c1704198ea72f2e6a238969bb15d4c5d616fbe45697e0c4e76fb9fea7"
 assert len(events)==43 and [int(r["id"]) for r in events]==list(range(1,44))
+assert {v['group'] for v in read("summary.csv")}=={v['group'] for v in calls}=={"A","B","C","C2"}
 for ref in read("summary.csv"):
     g=ref["group"]
     group=sorted([x for x in calls if x["group"]==g],key=lambda x:int(x["offset_ms"]))
@@ -32,7 +33,7 @@ for ref in read("summary.csv"):
         expected=list(range(0,2195,10))
         assert pages==[expected[i:i+29] for i in range(0,len(expected),29)]
         assert sum(1 for c in group if c['stage']=='write')==1
-    if g!="pilot":
+    if g in ("A","B","C","C2"):
         values=Counter(x[g] for x in events)
         assert set(values)<=set("FPXM")
         result.update({k:values[k] for k in "FPXM"})
@@ -41,3 +42,11 @@ for ref in read("summary.csv"):
 for a,b in [("B","C"),("B","C2"),("C","C2")]:
     old,new=({x['id'] for x in events if x[y]=='F'} for y in (a,b))
     print(a,"to",b,"kept",len(old&new),"gained",sorted(new-old,key=int),"lost",sorted(old-new,key=int))
+
+# The two neighboring samples in the worked example must be in the same observation request.
+for g in ("B","C","C2"):
+    images=[x["image_indices"].split() for x in calls if x["group"]==g and x["stage"]=="observe"]
+    assert [p for p in images if "810" in p and "820" in p]==[list(map(str,range(580,870,10)))]
+for n in (3,5,6,7):
+    assert events[n-1]['C']=='P' and events[n-1]['B']=='F'
+assert round(sum((int(row["C2"]=='F')-int(row["B"]=='F')) for row in events)/len(events)*100,1)==11.6
