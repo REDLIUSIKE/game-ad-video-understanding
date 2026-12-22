@@ -1,125 +1,188 @@
-# 实验回放 · Game ad study replay
+# 从原片到成稿 / From source footage to the final report
 
-## 73 秒主案例 / Full-length case
+[中文论文](paper-zh.md) · [English manuscript](paper-en.md) · [公式与算例 / Worked equations](FORMULAS.md) · [73 秒原片 / Watch the ad](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [数据说明 / Data guide](DATA.md)
 
-[原片 / Watch the video](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [中文逐项对照](case/zh.md) · [English evidence and method](case/method.md) · [请求明细 / Calls](case/calls.csv) · [三条规则 / Equations](FORMULAS.md)
+## 开发版工作流
+### 3.4　开发版工作流怎样把原片变成一份拆解稿？
 
-先看黑背心男子拿着鱼竿离开时，红背心男子从哪里走过来。对照[核验前后的四条记录](case/trace.md)，可以看到模型原先写了什么、写稿时又收到了什么。再看[第 810 帧和第 820 帧](FORMULAS.md)，核对女摊主怎样把龙虾还给戴红头带的男子。
+在企业工作台里上传一条视频，要求“拆一下这条片子”，就可以启动素材分析。程序负责取图、安排任务、核对依据和合并结果。DeepSeek Flash 负责观察画面、复核有歧义的动作、写稿和选择标签。完整流程如下。
 
-| Method | Full events | Model tokens | Active seconds | Original answer |
-| --- | --- | --- | --- | --- |
-| A · 自主查看 / Autonomous | 1 of 43 | 285,889 | 89.55 | [A](case/A.txt) |
-| B · 固定抽帧 / Fixed grid | 34 of 43 | 164,128 | 123.83 | [B](case/B.txt) |
-| C · 结构化核验 / Structured | 33 of 43 | 453,487 | 467.13 | [C](case/C.txt) |
-| C2 · 按变化记录 / Follow-up | 39 of 43 | 223,365 | 218.84 | [C2](case/C2.txt) |
+### 第一步　确认要看哪条片子，哪些工作已经做过
 
-A 的写作要求更宽泛。表中只统计成稿完整描述的目标事件，其他说法要另外核实。C2 是在 B 基础上追加的补测，只改了第一轮怎样记。第 14 项中，B 和 C 写出了投料动作，C2 只写了前后状态。计时时，并行请求的重叠时段只算一次，准备和停顿不计入。
+系统先核对素材和项目。看已有报告时，可以读整份，也可以只取指定片段。只要求重写报告时，沿用选定版本的证据、描述和标签。只有分析新片，才需要从原片重新取图。
 
-The open request in A allowed a broader report. Coverage counts specified events and leaves extra claims ungraded. C2 was an exploratory rerun. It missed item 14, which both B and C had covered. Active time counts overlapping request intervals once and excludes idle gaps. Run `python case/audit.py` from the root.
+### 第二步　图像和声音分开处理，保留同一条时间线
 
-## 补充实验 / Separate studies on other ads
+程序按播放顺序给原帧编号，保留显示时间。按式（1）在连续片段内抽帧、分批，遇到时间缺口就另起一段。画面文字由独立线路识别。每批资料一就绪就能送去观察，不必等后面几批。与此同时，另一条线路提取原声、转写对白并标出时间。
 
-[播放 T1](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4) · [播放 T2](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4) · [播放 T3](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4) · [播放 T4a](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4) · [播放 T4b](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4) · [下载交互回放 / Offline replay](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/Game-Ad-Study-Replay.zip?download=true)
+### 第三步　每批从头找人和物，逐张核对状态
 
-**先看 T1 的两张图。** 同样的六张图，为什么一份成稿写对了人物从躺到坐的变化，另一份却写错了？下面可以沿着原帧、首轮回答、成稿和评分逐项核对。下载并解压回放包，打开其中的 HTML 文件即可左右切换采样帧，也能播放对应的无声片段。
+每批独立看图。模型自己找出每张图里的人、物和环境变化，记录位置、动作、由谁拿着以及对应图号。没有预设的物件清单。只有看得出是同一对象、关系和状态都没变，才把多张图合记成一段。换手、变形或重新出现，都要另记。
 
-Start with the two stills below. Each came from an actual model input. Follow the frame number into the first response, the summary and the paired rating. For the interactive version, extract the replay ZIP and open the enclosed HTML file. It runs offline. The interface is bilingual and the original model outputs are in Chinese.
+式（2）把这条记录要求写成前后两组事实的差异。实际执行时由提示引导模型判断，程序核对图号和依据。按式（3），同一观察步骤内的常规请求完全相同时，程序可以取回先前通过检查的回答，再校验一次。
 
-## 1　同一张图，两种记录方式 / What did the model record?
+### 第四步　把相邻两批接起来，查清楚有没有漏看
 
-| T1 · 帧 / Frame 30 | T1 · 帧 / Frame 50 |
+相邻两批和所需的声音资料就绪后，系统就能对照前一批的结尾和后一批的开头。遇到身份、动作或交接不清的地方，复核时回看两侧原图，必要时再补看。仍看不清就保留疑点。其他批次可以继续观察。
+
+各批观察和原声资料收齐后，程序还会根据本片证据查找业务知识、项目方法和相关案例，供核对时参考。程序汇合两路结果，按原片时间把同一对象的记录接起来，保留变化前后的状态，标出缺图或缺少依据的区间。
+
+### 第五步　还原时间线，写报告、选标签并归档
+
+模型先按播放顺序还原整条片子，再让两项工作同时进行。一边按场景写报告和逐镜脚本，检查后只修正有问题的内容。另一边根据同一份描述选择形式和元素标签。程序确认报告与标签引用了同一版描述，再把证据、描述、报告和标签一起存档，交付整份报告或指定片段。
+
+第 4 节只比较选图、观察、复核与成稿。声音、文字识别、知识检索、标签和归档均不计入主案例的效果和耗时。
+
+### 3.5　开发版怎样安排这 8 批画面？
+
+把这条 73.17 秒广告交给开发版，程序从第 0 帧开始，每 10 帧取一张，到第 2,190 帧结束。220 张图按时间顺序分成 8 批。每批最多 29 张，前 7 批各 29 张，末批 17 张。
+
+**表 1　开发版把图片分批，再把相邻两批配起来复核**
+
+| 环节 | 输入 | 安排方式 |
+| --- | --- | --- |
+| 抽帧 | 2,195 帧 | 每 10 帧取一张，共 220 张 |
+| 分批观察 | 220 张图 | 7 批 × 29 张，加末批 17 张 |
+| 交界复核 | 8 批记录 | 第 1、2 批配对，第 2、3 批配对，依次共 7 处 |
+
+**一批装几张图，和同时能处理几批，由两个参数分别控制。** 开发版的观察与交界复核共用 29 个并发名额。拿原片时间戳做调度检查时，我们让 8 批都就绪，程序一次启动了 8 个观察任务。先让第 4、5 批返回，程序就安排这两批的交界复核，其他批次仍在处理。
+
+这次检查用模拟返回验证任务顺序，没有调用模型。实际同时发出多少请求，取决于各批何时就绪和当时有多少空位。
+
+### 3.6　论文实验怎样调度，实际同时发了几批？
+
+为了让自由描述（B）、结构化核验（C）和按变化记录的补测（C2）在相同条件下看图，实验程序统一限制为 3 批并发。逐次核对请求的发出和返回时间，三组首轮的并发峰值都是 3。
+
+**表 2　DeepSeek Flash 补测 C2 的首轮请求。时间从第一批发出算起，单位为秒。**
+
+| 批次 | 原帧范围 | 张数 | 发出 | 返回 | 接替哪一批 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0–280 | 29 | 0.000 | 50.763 | — |
+| 2 | 290–570 | 29 | 0.000 | 56.091 | — |
+| 3 | 580–860 | 29 | 0.000 | 24.491 | — |
+| 4 | 870–1150 | 29 | 24.493 | 78.786 | 3 |
+| 5 | 1160–1440 | 29 | 50.765 | 126.630 | 1 |
+| 6 | 1450–1730 | 29 | 56.093 | 124.531 | 2 |
+| 7 | 1740–2020 | 29 | 78.787 | 142.228 | 4 |
+| 8 | 2030–2190 | 17 | 124.532 | 174.285 | 6 |
+
+先发第 1、2、3 批。第 3 批在 24.491 秒先返回，2 毫秒后就发出第 4 批。第 1、2 批此时仍在处理。谁先完成就补上下一批，最后按原片顺序写稿。
+
+<p align="center"><img src="case/timing.png" width="840" alt="第 1 批之后发第 5 批。第 2 批之后依次发第 6、8 批。第 3 批之后依次发第 4、7 批。" /></p>
+
+每行代表一个并发名额。数字是批号，色块长度是从发出到返回的时间。图中只统计首轮看图请求。
+
+[查看三组全部 24 批的发出和返回时间](case/schedule.csv) · [按请求记录复算](case/schedule.py)
+
+## 沿着同一件事回查
+
+| 核对什么 | 查看哪一步 |
 | --- | --- |
-| [![T1-030](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-030.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-030.jpg) | [![T1-050](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-050.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-050.jpg) |
+| 谁带走了鱼竿？ | [同一条动作在核验前后的变化](case/trace.md) → [C 组写稿材料](case/C-notes.txt) → [C 组报告](case/C.txt) |
+| 木筏上的篷布何时撑开？ | 把第 4、5 批接起来，逐条对照 [B 的记录](case/B-notes.txt) 和 [C2 的记录](case/C2-notes.txt)，再看 [B 的成稿](case/B.txt) 和 [C2 的成稿](case/C2.txt) |
+| 换一种记录方法，哪些事件补全了？ | [中文逐项对照](case/zh.md) · [原始判定](case/events.csv) · [汇总](case/summary.csv) |
 
-第 30 帧两种回答都写到左侧人物躺在床上。到第 50 帧，段落描述仍写“一人在床铺上蜷缩着”，枚举则写“男子坐在床上”。最终描述把姿势从冲突改为完整，手捂口鼻的动作仍写错。附表 A1 将两个动作分别记作 T1-3 和 T1-4。
+## Development workflow
 
-At frame 50, the paragraph still described the person as curled up. The list recorded the person sitting up. Both summaries from that list captured the change in posture. The hand movement remained incorrect. The two actions have separate ratings.
+### 3.4  How the development workflow turns a video into a report
 
-| 片段 / Clip | 原片帧号 / Source frames | 需要核对的变化 / What to inspect |
+A user can attach one video to the workbench and ask for a breakdown. The application selects images, schedules tasks, checks references and combines the results. DeepSeek Flash observes the scene, revisits ambiguous actions, writes the report and assigns labels.
+
+### Step 1. Identify the video and any work already done
+
+The user can open a whole saved report or selected segments. A rewrite uses the evidence, description and approved labels of the selected revision. A fresh analysis starts from the video after the project and source have been checked.
+
+### Step 2. Prepare pictures and sound on the same clock
+
+The program indexes display frames and keeps their timestamps. Equation (1) restarts after a gap in the source clock. Text in the picture is read separately. Each batch can proceed as soon as its own inputs are ready. In parallel, the audio branch extracts the soundtrack and timestamps the dialogue.
+
+### Step 3. Identify subjects afresh in every batch
+
+There is no supplied roster. The model locates people, objects and background changes in every sampled image and records actions, positions, holders and frame references. It extends a record only while identity, relationships and state remain clear and stable. A handoff, transformation or reappearance starts a new record.
+
+Equation (2) describes a difference in facts. A prompt guides the model in recognizing the change. The application checks the evidence and frame references. Under Equation (3), it can reuse a validated answer to an identical routine request in the same observation step and checks it again.
+
+### Step 4. Connect adjacent batches and locate gaps
+
+As soon as two neighbors and the required audio evidence are ready, the reviewer can examine the join while other batches continue. It checks source images on either side of an uncertain identity or handoff, requests additional frames if needed and leaves unresolved details open.
+
+Once all observations and sound are available, a parallel lookup finds domain guidance, project methods and references to relevant cases. The program then links records for the same subject in video order, preserves the states before and after each change and flags gaps in images or evidence.
+
+### Step 5. Turn the timeline into a report, labels and a saved revision
+
+The model first writes a chronological account. Two branches then run in parallel. One writes the scene report and shot list and repairs flagged passages. The other assigns format and content labels from the same account. The program checks that both cite the same revision, archives the evidence and outputs together and returns the full report or selected segments.
+
+Section 4 isolates visual inspection, notes, review and writing. Its results and times exclude audio, text recognition, knowledge retrieval, labeling and archiving.
+
+### 3.5  How the development workflow schedules eight batches
+
+For this 73.17 s ad the development workflow takes every tenth frame from 0 to 2,190. Its 220 images fill eight chronological batches. The first seven contain 29 images each and the last contains 17.
+
+**Table 1. From individual pictures to batches and neighboring pairs**
+
+| Stage | Input | Scheduling rule |
 | --- | --- | --- |
-| [T1 · 人物起身](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T1.mp4) | 0–50 · 30 fps | Compare frames 30 and 50. Did the posture and the hand movement both survive? |
-| [T2 · 战斗特效](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T2.mp4) | 0–50 · 30 fps | A purple pattern appears in the notes. Did the report convey the change from orange light? |
-| [T3 · 红笔移动](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T3.mp4) | 0–50 · 25 fps | Compare the pen on the right at frame 0 and the hand holding it at the upper left at frame 10. |
-| [T4a · 属性与卡片](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4a.mp4) | 0–175 · 30 fps | The API run ends at 160. The separate card comparison continues to 175. |
-| [T4b · 多排图标](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/videos/T4b.mp4) | 420–600 · 30 fps | A second window of T4 for icon matching. The first local frame is source frame 420. |
+| Sampling | 2,195 frames | Every tenth frame gives 220 images |
+| Observation | 220 images | 7 batches of 29 plus 1 of 17 |
+| Review | 8 sets of notes | 7 joins, from batches 1–2 through 7–8 |
 
-区间两端均包含。五段来自 Gampex / Artstrio 模板库中的四条游戏广告。短片保留了采样间隙，供人回看上下文。模型没有逐张读取片段里的所有原帧。原音轨未进入实验，片段已静音。涉及视觉变化的评分不含三个依靠读字或数字判断的项目。
+**Batch size and concurrency are separate settings.** Observation and review share 29 slots. In a scheduler check using the source timestamps, all eight batches were ready and all eight tasks started. When batches 4 and 5 finished first, their review began while the other batches were still active.
 
-The four ads come from the Gampex / Artstrio library. The excerpts are silent H.264 viewing copies with inclusive, zero-based source frame numbers. Playback includes intermediate frames for context. For pixel-level inspection, use the archived images in the [frame index](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/examples/frames/metadata.csv). The video files are re-encoded. Frame numbers reset for each source ad.
+The check used simulated completions without calling the model. Actual requests depend on input readiness and available slots.
 
-## 2　从逐图回答到最终描述 / From frame replies to reports
+### 3.6  Measured concurrency in the study runs
 
-1. 分别从 T1、T2、T3 取第 0、10、20、30、40、50 帧。每张图独立调用 Qwen3-VL-2B-Instruct 两次。一组段落描述，另一组由模型自己列出对象、位置和状态。没有预填对象清单。
-2. 每个片段的六份文字记录按帧号排列。模型只读文字，分别按时间整理或先辨认同一对象再整理。每条广告得到四份成稿，三条共 12 份。
-3. 对照 14 处可见变化，先给成稿评分，再回查首轮记录。参照与评分由 AI 辅助完成，尚无独立人工盲评。原始回答中的内容可能有误。
+The study capped observation at three concurrent calls for free notes (B), structured review (C) and the exploratory change notes (C2). Dispatch and return times confirm a peak of three outstanding calls in each first pass.
 
-Each of 18 images yielded two independent replies. For each ad, two sets of notes were each summarized in two ways. The resulting 12 reports are alternative accounts of the same three openings. They do not constitute 12 separate videos.
+**Table 2. Initial calls in the DeepSeek Flash follow-up C2. Seconds since the first dispatch.**
 
-[原始中文指令 / Prompts](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/examples/instructions.csv) · [36 条逐图回答 / Replies](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/examples/observations.csv) · [12 份成稿 / Reports](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/examples/summaries.csv) · [14 处逐项评分 / Ratings](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/event_trace.csv) · [词元和耗时 / Costs](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/inference_costs.csv)
+| Batch | Source frames | Images | Start | End | Follows batch |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0–280 | 29 | 0.000 | 50.763 | — |
+| 2 | 290–570 | 29 | 0.000 | 56.091 | — |
+| 3 | 580–860 | 29 | 0.000 | 24.491 | — |
+| 4 | 870–1150 | 29 | 24.493 | 78.786 | 3 |
+| 5 | 1160–1440 | 29 | 50.765 | 126.630 | 1 |
+| 6 | 1450–1730 | 29 | 56.093 | 124.531 | 2 |
+| 7 | 1740–2020 | 29 | 78.787 | 142.228 | 4 |
+| 8 | 2030–2190 | 17 | 124.532 | 174.285 | 6 |
 
-**如何读截断记录。** `answer` 保留原始回复，`passed_to_summary` 是进入整理阶段的文字。T2 第 40 帧和 T3 第 0 帧的枚举达到 384 个生成词元上限，进入整理前各去掉最后一行。四份成稿也达到 640 个词元上限，表格用 `stop=length` 标出。
+Batch 3 returned at 24.491 s. Just 2 ms later batch 4 started while 1 and 2 were still active. The next batch took each free slot. Writing followed video order.
 
-For illustration, T3 has a start and a destination in the itemized notes. Its time-based report omits the destination. Its object-based report omits the move. Both reports ended normally. The length limit alone cannot explain every omission.
+<p align="center"><img src="case/timing.png" width="840" alt="Batch 5 follows 1. Batches 6 and 8 follow 2. Batches 4 and 7 follow 3." /></p>
 
-| T3 · 帧 / Frame 0 | T3 · 帧 / Frame 10 |
-| --- | --- |
-| [![T3-000](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T3-000.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T3-000.jpg) | [![T3-010](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T3-010.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T3-010.jpg) |
+Each row is a slot. Bars show batch numbers and elapsed time for the initial client calls only.
 
-## 3　局部复核与整篇描述 / Local checks and the final account
+[Dispatch and return times for all 24 batches](case/schedule.csv) · [Reconstruct from call records](case/schedule.py)
 
-T4a 使用企业接口调用 DeepSeek Flash。第 0 到 160 帧每隔 10 帧取一张，共 17 张，一次送入。局部复核每隔 20 帧取一张。第 0 帧作参照，后八张图各检查两个属性。9 张图全部计入成本，评分分母为 16。
+## Trace a single event
 
-| 比较 / Outcome | 分开问 / Separate | 同图合问 / Grouped |
+- **Who took the rod?** Follow [the observation before and after validation](case/trace.md), [what reached the writer](case/C-notes.txt) and [the report](case/C.txt).
+- **When did the canopy open?** Compare [notes B](case/B-notes.txt) and [notes C2](case/C2-notes.txt) across batches 4 and 5, then [report B](case/B.txt) and [report C2](case/C2.txt).
+- **Which events changed?** See [all 43 decisions](case/method.md), [the four reports](case/summary.csv) and [the individual calls](case/calls.csv).
+
+## 两项本地检验 / Local Qwen3-VL-2B-Instruct tests
+
+| 论文 / Section | 回放或记录 / Material | 核对方法 / Check |
 | --- | --- | --- |
-| 复核调用 / Verification calls | 18 | 9 |
-| 与暂定参照相符 / Check agreement | 8 / 16 | 11 / 16 |
-| 全程调用 / Calls including writing | 20 | 11 |
-| 最终写全 / Complete facts | 7 / 10 | 6 / 10 |
+| §5.1 | [人物起身 / Posture](examples/videos/T1.mp4) · [战斗 / Battle](examples/videos/T2.mp4) · [红笔移动 / Pen](examples/videos/T3.mp4) | [首轮回答 / Initial replies](examples/observations.csv) → [成稿 / Reports](examples/summaries.csv) → [14 处变化 / 14 changes](event_trace.csv) |
+| §5.2 | [逐对记录 / Paired decisions](reuse.csv) | [调用与用时 / Costs](inference_costs.csv) · [复算 / Check](audit_calls.py) |
 
-合问后，持械状态多答对 3 项。原本完整的 7 项成稿事实只保住了 5 项，补回 1 项，另有 2 项卡片细节变成部分提及。两处变化涉及不同对象，无法推断前者导致后者。
+## 复算 / Reproduce the measurements
 
-The extra matching checks concerned the weapon. Two facts that lost detail in the report concerned the cards. These are different targets. The original order and the reversed order are recorded separately. Only the original order led to a grouped report. Separate requests also asked for candidate scores.
+下载项目原文件后从项目根目录执行。以下脚本只读已有记录，不发起模型调用。开发版的调度检查使用模拟返回，实验请求的计时表则从日志重建。
 
-[局部复核图 / Crops](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/tree/main/examples/crops) · [16 个回答 / Attribute decisions](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/attributes.csv) · [10 项成稿事实 / Report coverage](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/reports.csv) · [调用记录 / Call records](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/requests.csv)
-
-## 4　先认图案，再看金边 / Following the same card
-
-| T4 · 帧 / Frame 150 | T4 · 帧 / Frame 160 | T4 · 帧 / Frame 170 |
-| --- | --- | --- |
-| [![T4-150](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T4-150.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T4-150.jpg) | [![T4-160](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T4-160.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T4-160.jpg) | [![T4-170](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T4-170.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T4-170.jpg) |
-
-第 150 帧右边的图案，到第 160 帧移至中间并亮起。第 170 帧它已在左边，金边换到了另一张卡。T4b 再比较多排卡片。这组匹配实验独立进行，没有把结果输入第 3 节的写作请求。
-
-The card study uses 12 main frames and four supplementary frames. Two main frames also appear among the 17 initial observations. The 49 archived images therefore comprise 35 observation frames plus 14 additional images. The nine verification crops are counted separately. The two excerpt windows of T4 come from the same source ad.
-
-[图标参照 / Icon labels](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/reference.csv) · [36 个主要对应和 6 个补充对应 / Assignments](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/matches.csv) · [图标差异 / Distances](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/distances.csv)
-
-## 5　重复请求 / Reusing the same request
-
-另一次本地测试比较了 30 对判断。只有图像、问题、选项顺序和运行设置均一致时，才取回单图原答，随后重新决定每对的结果。60 次调用降至 51 次，30 对选择相同。测试包含读字项目，检查的是复用前后是否一致，未独立判断正确率。
-
-A separate local test measured agreement after exact request reuse. Nine calls were avoided and all 30 paired choices matched. These choices have no independent correctness labels. [Paired reuse records](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/reuse.csv)
-
-## 6　复算与公开范围 / Reproduction and scope
-
-运行 [`python trace_workflow.py`](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/trace_workflow.py) 可复核补充实验的记录和判断。前三条广告逐图观察，第四条先一次读入 17 张图。请求复用与图标匹配分别验证，两者没有接入第四条广告的写作步骤。
-
-The trace follows six worked examples. The first three ads used independent image requests. The fourth used a single 17-image request before local checks. Reuse and icon matching were tested separately.
-
-从项目根目录执行以下命令即可核对文件、词元、时间以及逐项结果。无需安装模型。Use Python 3.9 or later from a local copy with the actual media files downloaded.
+Run the commands below from a repository copy with the actual media files. They check archived results without a model call. The development scheduler check used simulated completions. The study timing table uses the recorded request intervals.
 
 ```sh
-python check_examples.py
-python trace_workflow.py
+python case/schedule.py
+python case/audit.py
+python case/rules.py
 python audit_events.py --check
 python audit_calls.py --check
-python reproduce.py
-python build_matches.py --check
-python build_overview.py --check
+python check_examples.py
 ```
 
-以下范围仅适用于补充实验。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。这四条未附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
+[附加片段离线回放包 / Supplementary media](examples/Game-Ad-Study-Replay.zip) · [校验值 / Checksums](SHA256SUMS) · [原始数据集 DOI / Source dataset DOI](https://doi.org/10.57967/hf/12639)
 
-The supplement covers four ads from earlier runs. It includes research excerpts and frame images shared with permission, selected local prompts and responses, and the recorded decisions and costs from the enterprise run. This separate supplement excludes full-length source ads and proprietary service logs. Rights in the underlying media remain with their respective owners. The project grants no additional media license.
-
-[中文论文](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-zh.md) · [English manuscript](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md) · [数据说明 / Data dictionary](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/DATA.md)
+Source footage and excerpts are shared with permission for this study. Rights remain with their respective owners. Private model instructions, workplace code and knowledge-base contents are excluded.

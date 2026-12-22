@@ -7,7 +7,7 @@ authors:
     given-names: Heng
 repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
 url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
-version: "22"
+version: "23"
 keywords:
   - game advertising
   - video understanding
@@ -23,5 +23,5 @@ preferred-citation:
     - family-names: Liu
       given-names: Heng
   year: 2026
-  notes: "Exploratory research manuscript, version 20."
+  notes: "Exploratory research manuscript, version 23."
   url: https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md

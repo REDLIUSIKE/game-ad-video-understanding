@@ -15,6 +15,14 @@ The video is a deliberately chosen development example. It has 2,195 displayed f
 
 All answers are model output. Treat them as evidence about the runs, including their errors. They are not descriptions endorsed by the author. No transcription, inferred motive or off-screen cause was scored. The raw model can still mention text.
 
+### Developer workflow and experimental schedule
+
+[Full workflow](../PROCESS.md) · [Recorded batch timings](schedule.csv) · [Timing chart](timing.png) · [Reconstruct the timings](schedule.py)
+
+The development workflow takes one image every ten frames, up to 29 images per batch. Observation and boundary review share 29 task slots. In a check with the source timestamps, all eight ready tasks could start together. We simulated the completions of batches 4 and 5 first. Their review then started before other batches finished. This check did not call the model.
+
+B, C and C2 used a separate scheduler with a three-call limit. Each first pass reached three in flight. Their image indices match the development sampling plan. In C, reviews began after all eight initial calls had returned. A second check at the fourth join, around frames 1,150 and 1,160, examined the hands at the handlebars. This accounts for eight review calls over seven joins. All elapsed times in the study come from those recorded runs. No end-to-end time was measured for the development workflow.
+
 ### Method and limits
 
 The standard enterprise chat routes the attached clip and the bare request to a full workflow. That would mix conditions. We disabled this route for the comparison and used isolated native Harness sessions on the same enterprise DeepSeek Flash route, with temperature zero and low reasoning effort. The only model-selectable tool in the first step was a read-only video viewer implemented for the experiment. It accepted times or a range and a stride. The file name was neutral. No archive, search, label list, earlier analysis or event checklist was available. The viewer delivered sampled images to the model.
