@@ -22,26 +22,26 @@ Run `python check_examples.py` with the media files present. It checks the examp
 
 ## API calls and inference costs / 调用与推理开销
 
-The records support the manuscript *Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding*, v19. The costs table combines archived logs. It contains no new model runs.
+The records support the manuscript *Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding*, v20. The costs table combines archived logs. It contains no new model runs.
 
 Run `python audit_calls.py --check` to verify the 17 rows of `inference_costs.csv` and the paired results used in Sections 5–7. Without `--check` the script regenerates that table. Time is in seconds. Empty input and output token fields indicate that only their sum was recorded. Summed request durations and local test time have different boundaries.
 
 | Paper | Task | Read these rows | Compare on the same inputs |
 | --- | --- | --- | --- |
-| Table 3 | frame_notes | through_time, through_object | Free captions and itemized observations. For the cost decomposition, use observe and write_time. |
+| Table 3 | frame_notes | through_time, through_object | Paragraph descriptions and itemized observations. For the cost decomposition, use observe and write_time. |
 | Table 4 | attribute_checks | verification | Separate, grouped, and reversed. Only this table uses the reversed condition. |
 | Table 5 | attribute_checks | through_report | Each path includes the common observation once, one set of checks and one report. |
 | Table 6 | single_image | paired_decisions | Plain execution and exact reuse of the same requests. Only total tokens are available. |
 
 Rows overlap. The nine calls saved when grouping questions about one image are unrelated to the nine saved in the separate reuse test. Do not add the effects. A grouped check has a different prompt. Exact reuse retrieves the same single-image result and recomputes the decision for a pair. Independent sampling requires fresh calls.
 
-调用开销表中，`observe` 表示逐图记录，`write_time` 和 `write_object` 表示两种整理指令。名称以 `through` 开头的行已经包括首轮开销。表 3 按时间整理时，逐图枚举比自由描述多用的 6,843 个词元来自首轮输入多 810、首轮输出多 2,748、整理输入多 2,741 和整理输出多 544。
+调用开销表中，`observe` 表示逐图记录，`write_time` 和 `write_object` 表示两种整理指令。名称以 `through` 开头的行已经包括首轮开销。表 3 按时间整理时，逐图枚举比段落描述多用的 6,843 个词元来自首轮输入多 810、首轮输出多 2,748、整理输入多 2,741 和整理输出多 544。
 
 按式（4）核对成稿时，`reports.csv` 的第 1、3、4、5、8 项保留，第 2 项补全，第 9、10 项由完整变为部分，第 6、7 项仍然缺失。原样复用的 30 对判断只查前后选择是否一致，不能据此断定它们全部正确。
 
 ## 从论文追到每一行记录 / Following a change from frame to report
 
-Read `event_trace.csv` alongside Appendix A. Each row follows a single change. T1 is the two-room scene, T2 the battle and T3 the number puzzle. Frame numbers start over in each clip. The evidence columns report whether the notes mention the earlier state, the later state, both or neither. The four remaining columns give the report outcome for the time and object prompts after free captions or itemized lists.
+Read `event_trace.csv` alongside Appendix A. Each row follows a single change. T1 is the two-room scene, T2 the battle and T3 the number puzzle. Frame numbers start over in each clip. The evidence columns report whether the notes mention the earlier state, the later state, both or neither. The four remaining columns give the report outcome for the time and object prompts after paragraph descriptions or itemized lists.
 
 For example, T1-3 moved from a conflicting account to a complete account under both prompts. T3-1 gained the destination in the notes, yet its chronological description remained partial. Use `events.csv` for the actual frame indices. Its `regular` columns correspond to the time prompt and `explicit` to the object prompt. The event IDs preserve the original numbering after excluding three events that depended on reading text or numbers.
 
@@ -139,10 +139,12 @@ Compare the output of `python reproduce.py` with `expected.txt`. The script reco
 
 ## Data and units
 
+[LaTeX source](equations/equations.tex) contains the six numbered equations and three supporting expressions. The web pages use typeset images. The archived keys `free` and `list` denote the paragraph and itemized list for each image.
+
 - **Figure 1 and Section 3.1** use four images from `examples/frames/`. Follow the clip and frame keys to `examples/observations.csv`, then the recording policy to `examples/summaries.csv`. The columns `regular` and `explicit` of `events.csv` rate the chronological and object-based reports from the itemized notes.
 - **Table C1** compares two assignments of the three icons in frames 450 and 480. Run [`python trace_workflow.py`](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/trace_workflow.py) to check the examples for equations (1)–(6). It reads the archived replies and distances, recomputes the assignments and checks the scores. It does not call the models, reconstruct cache keys or repeat the pixel measurements.
 
-- **Tables 1, 2 and A1** use `events.csv`. Each row is one reference change. Frame indices start at zero within each opening. The unprefixed fields correspond to enumeration. Fields starting with `free_` correspond to free description. An empty endpoint means no cue was credited. A literal 0 is a cue in the first frame. Only Y counts as an exact report. P, M, and X mark partial, missing, and conflicting accounts. A clue for the later state can appear after the first frame where the change was visible. Three text-dependent changes were separated after the original task.
+- **Tables 1, 2 and A1** use `events.csv`. Each row is one reference change. Frame indices start at zero within each opening. The unprefixed fields correspond to enumeration. Fields starting with `free_` refer to the paragraph descriptions. An empty endpoint means no cue was credited. A literal 0 is a cue in the first frame. Only Y counts as an exact report. P, M, and X mark partial, missing, and conflicting accounts. A clue for the later state can appear after the first frame where the change was visible. Three text-dependent changes were separated after the original task.
 - **Archived parser and prompt checks outside the article** use `validation.csv` and `checks.csv`. The first file contains archived parser counts for two responses. The second contains four pairs of image claims and the four later open questions. A 1 under a decision means the claim was accepted. A 1 in the last column means the answer agreed with the review for the changed attribute. These are four attributes, not independent sets of positive and negative scenes.
 - **Figure 2 and Table B1** use `windows.csv`, `distances.csv`, and `reference.csv`. Distances are normalized RGB differences rounded to five decimals. Fixed uses no shift. Aligned uses a radius of three grid cells. Slots in the distance file are one-based in the order of windows within a frame. Centers are in screen pixels. Cropped icons can have centers outside the frame. Reference letters identify icons within each sequence. Border values are 1 for highlighted, 0 for unhighlighted, and ? for unresolved. They must be read as strings, preserving leading zeros. The labels are used after assignment only. The main subset has 36 source decisions across 14 pairs. The extra subset has six decisions across two pairs from the same ad.
 - **The separate archived localization check** uses `localization.json` with the same reference and windows. The arrays under frames give the detected center x, center y, radius and binary border flag. Arrays under assignments give zero-based destination slots in source order. A value of −1 means no match. Frames 0 through 140 are negative controls for this specific layout. The accepted center error is at most the reference radius. Binary outputs for the two ambiguous borders in frame 155 are excluded from border scoring. The single-row detector study overlaps with the main comparison. The matching test, detector test, and event test have different denominators.
@@ -157,7 +159,7 @@ These are dependent observations, with AI-assisted reference labels and no indep
 
 此包配套刘恒《面向游戏买量广告视频理解的多模态大模型推理优化方法研究》。解压后在目录内使用 Python 3.9 或更高版本执行上方命令，无需安装第三方库。结果可与 `expected.txt` 对照。
 
-1. 表 1、表 2 和附表 A1 按同一批 14 个变化复算自由描述与自主枚举。空白表示缺少该端线索，0 是有效帧号。Y、P、M、X 依次表示完整、部分、未述和冲突。只有 Y 计为完整。
+1. 表 1、表 2 和附表 A1 按同一批 14 个变化复算段落描述与自主枚举。空白表示缺少该端线索，0 是有效帧号。Y、P、M、X 依次表示完整、部分、未述和冲突。只有 Y 计为完整。
 2. 归档的补充核验另列同一属性的原陈述、改错句、开放问题与原回答。原校验器的处理条数另列，不能用来推断视觉准确率。
 3. 表 B1 从归档差异矩阵重新求解对应。位置和外观参与分配，核读身份和黄边标签只在评分时读取。补充图对单独计算。0.14 是看过结果后加入的检查。事件表中的帧号只在各自片段内有效。
 4. 自动定位另按原程序的输出复评。第 155 帧的两处不清晰黄边在参照里标为未知，不用程序的二值预测替代。与主分析有重叠，不把两组加总。

@@ -12,9 +12,9 @@ Start with the two stills below. Each came from an actual model input. Follow th
 | --- | --- |
 | [![T1-030](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-030.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-030.jpg) | [![T1-050](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-050.jpg)](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/examples/frames/T1-050.jpg) |
 
-第 30 帧两种回答都写到左侧人物躺在床上。到第 50 帧，自由描述仍写“一人在床铺上蜷缩着”，枚举则写“男子坐在床上”。最终描述把姿势从冲突改为完整，手捂口鼻的动作仍写错。附表 A1 将两个动作分别记作 T1-3 和 T1-4。
+第 30 帧两种回答都写到左侧人物躺在床上。到第 50 帧，段落描述仍写“一人在床铺上蜷缩着”，枚举则写“男子坐在床上”。最终描述把姿势从冲突改为完整，手捂口鼻的动作仍写错。附表 A1 将两个动作分别记作 T1-3 和 T1-4。
 
-At frame 50, the free caption still described the person as curled up. The list recorded the person sitting up. Both summaries from that list captured the change in posture. The hand movement remained incorrect. The two actions have separate ratings.
+At frame 50, the paragraph still described the person as curled up. The list recorded the person sitting up. Both summaries from that list captured the change in posture. The hand movement remained incorrect. The two actions have separate ratings.
 
 | 片段 / Clip | 原片帧号 / Source frames | 需要核对的变化 / What to inspect |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ The four ads come from the Gampex / Artstrio library. The excerpts are silent H.
 
 ## 2　从逐图回答到最终描述 / From frame replies to reports
 
-1. 分别从 T1、T2、T3 取第 0、10、20、30、40、50 帧。每张图独立调用 Qwen3-VL-2B-Instruct 两次。一组自由描述，另一组由模型自己列出对象、位置和状态。没有预填对象清单。
+1. 分别从 T1、T2、T3 取第 0、10、20、30、40、50 帧。每张图独立调用 Qwen3-VL-2B-Instruct 两次。一组段落描述，另一组由模型自己列出对象、位置和状态。没有预填对象清单。
 2. 每个片段的六份文字记录按帧号排列。模型只读文字，分别按时间整理或先辨认同一对象再整理。每条广告得到四份成稿，三条共 12 份。
 3. 对照 14 处可见变化，先给成稿评分，再回查首轮记录。参照与评分由 AI 辅助完成，尚无独立人工盲评。原始回答中的内容可能有误。
 
@@ -99,7 +99,7 @@ python build_matches.py --check
 python build_overview.py --check
 ```
 
-这些片段和记录对应第 19 版第 3 节与附录 C 的算例。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。没有附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
+这些片段和记录对应第 20 版第 3 节与附录 C 的算例。公开内容包括授权实验片段、存档帧、局部图、三条广告的本地模型输入指令与文字回复，以及第四条广告的逐项判断和成本。没有附带完整广告、企业原始对话、私有代码、账号信息、密钥或内部知识库。片段和截图的原有权利归各自权利人，本项目未另授素材的转载、训练或商业使用许可。
 
 This supplement documents existing runs. It includes research excerpts and frame images shared with permission, selected local prompts and responses, and the recorded decisions and costs from the enterprise run. It excludes full-length source ads and proprietary service logs. Rights in the underlying media remain with their respective owners. The project grants no additional media license.
 

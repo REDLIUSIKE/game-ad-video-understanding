@@ -1,6 +1,6 @@
 outcome,baseline,variant,baseline_hits,variant_hits,n,gained,lost,kept,neither
-Change with both states recorded,Free caption,Enumeration,0,2,14,2,0,0,12
-Change fully described,Free caption,Enumeration,0,1,14,1,0,0,13
+Change with both states recorded,Paragraph description,Enumeration,0,2,14,2,0,0,12
+Change fully described,Paragraph description,Enumeration,0,1,14,1,0,0,13
 Attribute agrees with reference,Separate,Grouped,8,11,16,3,0,8,5
 Fact complete in final report,Separate,Grouped,7,6,10,1,2,5,2
 Icon assigned correctly,"Fixed, 0.10","Aligned, 0.10",34,36,36,2,0,34,0

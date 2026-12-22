@@ -1,4 +1,4 @@
-Free captions: neither, pre only, post only, both: [10, 2, 2, 0]
+Paragraph descriptions: neither, pre only, post only, both: [10, 2, 2, 0]
 Added endpoints: [('T1', '3', 'after'), ('T2', '2', 'after'), ('T3', '1', 'after'), ('T3', '4', 'after')] Lost endpoints: []
 T1 neither, pre only, post only, both; two reports: [2, 0, 1, 1] [1, 1]
 T2 neither, pre only, post only, both; two reports: [3, 0, 2, 0] [0, 0]

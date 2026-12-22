@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Game ad video understanding}
+\subsection*{Equations in the manuscript}
+% Equation 1. Observe each frame independently and write the report from the ordered records.
+\begin{equation*}
+z_t=M_\theta(I_t,p),\qquad y=M_\theta([(t,z_t)]_{t\in S},s)\tag{1}
+\end{equation*}
+
+% Equation 2. Send one image and its attribute questions in one request per group.
+\begin{equation*}
+r_g=M_\theta(I_g,[q_{ga}]_{a\in A_g}),\qquad R_{\mathrm{group}}=|G|\tag{2}
+\end{equation*}
+
+% Equation 3. Issue a request only when its full key has no prior result.
+\begin{equation*}
+c_i=\mathbf{1}[\kappa(q_i)\notin K_{i-1}],\qquad K_i=K_{i-1}\cup\{\kappa(q_i)\}\tag{3}
+\end{equation*}
+
+% Equation 4. The nonempty set of complete baseline facts must be a subset of the new set.
+\begin{equation*}
+\varnothing\ne F_0\subseteq F_1\tag{4}
+\end{equation*}
+
+% Equation 5. Take the smallest normalized difference over allowed shifts of the icon interior.
+\begin{equation*}
+d_{ij}(h)=\min_{u\in U_h}\frac{\sum_{p\in\Omega_u}\Vert P_i(p)-P_j(p+u)\Vert_1}{3\cdot255\cdot|\Omega_u|}\tag{5}
+\end{equation*}
+
+% Equation 6. Minimize total displacement among maximum matchings within 0.02 per match of the lowest appearance cost.
+\begin{equation*}
+M^{\ast}\in\underset{M\in A_k,\ C(M)\le C^{\ast}+0.02k}{\arg\min}\sum_{(i,j)\in M}\Vert x_i-x_j\Vert_2\tag{6}
+\end{equation*}
+
+\subsection*{Supporting expressions}
+% The count of linked events cannot exceed the count with evidence of both states.
+\begin{equation*}
+N_{\mathrm{linked}}\leq N_{\mathrm{both}}=\sum_{e\in E}b^-(e)b^+(e)
+\end{equation*}
+
+% Separate calls count individual questions. Grouped calls count images with questions.
+\begin{equation*}
+R_{\mathrm{separate}}=\sum_{g\in G}|A_g|,\qquad R_{\mathrm{grouped}}=|G|
+\end{equation*}
+
+% With successful calls, the number of requests equals the number of distinct complete inputs.
+\begin{equation*}
+R_{\mathrm{reuse}}=|\lbrace\kappa(q)\mid q\in Q\rbrace|
+\end{equation*}
+
+\end{document}

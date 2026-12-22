@@ -37,9 +37,9 @@ def rows():
     # The string "0" is a valid first frame. Only the empty cell means missing.
     def endpoints(r, prefix):
         return all(r[prefix + key] != "" for key in ("before", "after"))
-    yield compare("Change with both states recorded", "Free caption", "Enumeration",
+    yield compare("Change with both states recorded", "Paragraph description", "Enumeration",
                   ((endpoints(r, "free_"), endpoints(r, "")) for r in events))
-    yield compare("Change fully described", "Free caption", "Enumeration",
+    yield compare("Change fully described", "Paragraph description", "Enumeration",
                   ((r["free_regular"] == "Y", r["regular"] == "Y") for r in events))
     yield compare("Attribute agrees with reference", "Separate", "Grouped",
                   ((r["separate"] == r["reference"], r["grouped"] == r["reference"])

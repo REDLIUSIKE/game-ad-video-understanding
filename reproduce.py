@@ -101,7 +101,7 @@ def main():
     events = list(read('events'))
     free = Counter((bool(r['free_before']), bool(r['free_after'])) for r in events)
     fcounts = [free[p] for p in [(0, 0), (1, 0), (0, 1), (1, 1)]]
-    print('Free captions: neither, pre only, post only, both:', fcounts)
+    print('Paragraph descriptions: neither, pre only, post only, both:', fcounts)
     assert fcounts == [10, 2, 2, 0]
     assert all(r[f] != 'Y' for r in events for f in ('free_regular', 'free_explicit'))
     gains = []

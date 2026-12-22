@@ -5,10 +5,9 @@ title: "Game Ad Video Understanding — Evidence and Reproduction Code"
 authors:
   - family-names: Liu
     given-names: Heng
-    affiliation: Independent Researcher, Chengdu, China
 repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
 url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
-version: "19"
+version: "20"
 keywords:
   - game advertising
   - video understanding
@@ -24,5 +23,5 @@ preferred-citation:
     - family-names: Liu
       given-names: Heng
   year: 2026
-  notes: "Exploratory research manuscript, version 19."
+  notes: "Exploratory research manuscript, version 20."
   url: https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md
