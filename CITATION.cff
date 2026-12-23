@@ -7,7 +7,7 @@ authors:
     given-names: Heng
 repository-code: https://github.com/REDLIUSIKE/game-ad-video-understanding
 url: https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding
-version: "23"
+version: "24"
 keywords:
   - game advertising
   - video understanding
@@ -18,10 +18,10 @@ keywords:
   - visual fact verification
 preferred-citation:
   type: unpublished
-  title: "Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding"
+  title: "Tracking and Verifying Events Across Frames in Game Advertising Videos"
   authors:
     - family-names: Liu
       given-names: Heng
   year: 2026
-  notes: "Exploratory research manuscript, version 23."
+  notes: "Exploratory research manuscript, version 24."
   url: https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/paper-en.md

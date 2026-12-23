@@ -1,6 +1,6 @@
 # 鱼竿的去向为什么没写进成稿？ / Where the observation went missing
 
-[中文原稿 §4.3](../paper-zh.md) · [English paper](../paper-en.md) · [原片 / Film](source.mp4) · [写稿前的记录 / Writer input](C-notes.txt) · [成稿 / Report C](C.txt) · [43 项核对表](zh.md)
+[中文原稿 §6.3](../paper-zh.md) · [English paper](../paper-en.md) · [原片 / Film](source.mp4) · [写稿前的记录 / Writer input](C-notes.txt) · [成稿 / Report C](C.txt) · [43 项核对表](zh.md)
 
 <p align="center"><img src="f0060.jpg" width="156" alt="2.00 s, the man in black holds the rod" /> <img src="f0110.jpg" width="156" alt="3.67 s, the man in black walks away as the man in red approaches" /> <img src="f0120.jpg" width="156" alt="4.00 s, the man in red places the blue egg" /> <img src="f0130.jpg" width="156" alt="4.33 s, the woman brings the hammer down" /></p>
 

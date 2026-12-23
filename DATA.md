@@ -7,16 +7,18 @@
 | Manuscript | Files | Unit and interpretation |
 | --- | --- | --- |
 | §3.1–3.3 | [Three rules](FORMULAS.md) · [Examples](case/rules.py) | Worked scheduling, state and reuse examples. The example states are supplied to illustrate the rule. A model made the observations in the study. |
-| §3.4–3.5 | [Workflow](PROCESS.md) | The development template takes every tenth frame. The resulting 220 images fill eight batches of up to 29. Observation and review share 29 task slots. Scheduling was checked with simulated completions. No model timing or accuracy is inferred from this check. |
-| §3.6 | [Schedule](case/schedule.csv) · [Script](case/schedule.py) | One row per initial batch, eight for each of B, C and C2. Times in seconds relative to the first observation call per group. The last column identifies the preceding batch in the reconstructed three-slot schedule. It contains no server worker identifiers. |
-| §4.1–4.2 | [Calls](case/calls.csv) · [Summary](case/summary.csv) · [Audit](case/audit.py) | One call per row with offset and duration in milliseconds, picture indices and token use. Active time counts overlapping intervals once. This excludes gaps, offline preparation and manual work. Provider-cached tokens still belong to a call. Application-level reuse skips a call. |
-| §4.2–4.4 | [Event decisions](case/events.csv) · [English](case/method.md) · [中文](case/zh.md) · [Trace](case/trace.md) | One visible target event per row across the reports. F means full, P partial, X contradiction and M missing. Earlier notes refer to C2 as L. Coverage does not assess every claim outside the checklist. |
-| §5.1 | [Events](events.csv) · [Trace](event_trace.csv) · [Audit](audit_events.py) | One of 14 reference changes across three short openings. These events are separate from the 43 main-case targets. |
-| §5.2 | [Paired choices](reuse.csv) · [Timing](inference_costs.csv) · [Audit](audit_calls.py) | Compare plain and reuse for each of 30 pairs. The two observations per pair contribute to one final choice. Filter the timing table to single_image and paired_decisions. |
+| Appendix A | [Workflow](PROCESS.md) | The development template takes every tenth frame. The resulting 220 images fill eight batches of up to 29. Observation and review share 29 task slots. Scheduling was checked with simulated completions. No model timing or accuracy is inferred from this check. |
+| §A.2 | [Schedule](case/schedule.csv) · [Script](case/schedule.py) | One row per initial batch, eight for each of B, C and C2. Times in seconds relative to the first observation call per group. The last column identifies the preceding batch in the reconstructed three-slot schedule. It contains no server worker identifiers. |
+| §4.3 and §5.2 | [Calls](case/calls.csv) · [Summary](case/summary.csv) · [Audit](case/audit.py) | One call per row with offset and duration in milliseconds, picture indices and token use. Active time counts overlapping intervals once. This excludes gaps, offline preparation and manual work. Provider-cached tokens still belong to a call. Application-level reuse skips a call. |
+| §4.2, §5.1 and §6 | [Event decisions](case/events.csv) · [English](case/method.md) · [中文](case/zh.md) · [Trace](case/trace.md) | One visible target event per row across the reports. F means full, P partial, X contradiction and M missing. Earlier notes refer to C2 as L. Coverage does not assess every claim outside the checklist. |
+| §7.1 | [Events](events.csv) · [Trace](event_trace.csv) · [Audit](audit_events.py) | One of 14 reference changes across three short openings. These events are separate from the 43 main-case targets. |
+| §7.2 | [Paired choices](reuse.csv) · [Timing](inference_costs.csv) · [Audit](audit_calls.py) | The same 15 adjacent image pairs each have two questions, for 30 paired decisions. Compare both conditions by unit. Each decision uses two single-image observations. Filter the timing table to single_image and paired_decisions. |
 
-主案例的 220 张采样图分为 8 批，逐批图号和用时见 [时间表](case/schedule.csv)。`case/events.csv` 记录 43 项全片核对结果，根目录中的 `events.csv` 记录另外三条开场的 14 处变化。`reuse.csv` 核对复用前后的选择是否相同。三项测试的样本、任务与计时方式不同，分别计算。
+主案例的 220 张采样图分为 8 批，逐批图号和用时见 [时间表](case/schedule.csv)。`case/events.csv` 记录 43 项全片核对结果，根目录中的 `events.csv` 记录另外三条开场的 14 处变化。`reuse.csv` 核对 15 对相邻画面上 30 组判断的选择在复用前后是否一致。三项测试的样本、任务与计时方式不同，分别计算。
 
 The original ad, source images and model outputs are included for inspection. The scoring was AI-assisted and unblinded. The release supports reanalysis of observed outputs. It does not include enterprise software, model access or a full set of proprietary prompts.
+
+Figure 2 uses [frames 475](case/f0475.jpg) and [478](case/f0478.jpg) for a retrospective check of the source footage. These extra frames were outside the fixed sample and did not change the scoring.
 
 ## 对照视频和原始回答 / Inspect the recordings
 
@@ -40,9 +42,9 @@ Run `python check_examples.py` with the media files present. It checks the examp
 
 ## Local measurements
 
-Read `event_trace.csv` with Table 3. The evidence columns show whether the notes mention the earlier state, the later state, both or neither. The other columns give the outcome of the two writing instructions after paragraph descriptions and inventories. T1, T2 and T3 denote three different ads.
+Read `event_trace.csv` with Table 4. The evidence columns show whether the notes mention the earlier state, the later state, both or neither. The other columns give the outcome of the two writing instructions after paragraph descriptions and inventories. T1, T2 and T3 denote three different ads.
 
-Read `reuse.csv` with Table 4. Join on `unit` within the two arms. The columns `reply` and `selected` hold the original replies and the final choices. Time includes lookup, inference, recording and selection in the local test. The test checks agreement after reuse. It does not rate individual decisions for correctness.
+Read `reuse.csv` with Table 5. Join on `unit` within the two arms. The columns `reply` and `selected` hold the original replies and the final choices. Time includes lookup, inference, recording and selection in the local test. The test checks agreement after reuse. It does not rate individual decisions for correctness.
 
 ## Earlier material retained for reproducibility
 

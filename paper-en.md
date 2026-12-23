@@ -1,143 +1,307 @@
-# Optimizing Multimodal Large Language Model Inference for Game Advertising Video Understanding
+# Tracking and Verifying Events Across Frames in Game Advertising Videos
 
-**How can the same model give a clearer account of who took what?**
+**A case study of multimodal inference workflows with a fixed model**
 
-Heng Liu, Chengdu, China
+Heng Liu  ·  Chengdu, China  ·  December 2026  ·  Research manuscript, version 24  ·  Not peer reviewed
+
+**[直接阅读中文原稿](paper-zh.md) · [中文 PDF](paper-zh.pdf)** · [English PDF](paper-en.pdf) · [Watch the ad](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4)
+
+[开发版工作流与分批图](PROCESS.md) · [三条公式与算例](FORMULAS.md) · [Event checklist](case/method.md) · [Data and code](DATA.md)
 
 ## Abstract
 
-A useful breakdown of a game ad identifies who took each object and in what order the scene changed. We study how an application can sample frames, record transitions and reuse answers through a model API without retraining the model.
+Game advertisers often make several variants of a successful ad. To tell what each version changes, a team needs a reliable account of the original. Some AI-generated game ads jump between events that defy everyday expectations. A model may recognize most of what appears on screen and still miss or misstate the change that drives the story.
 
-We gave DeepSeek Flash the same batches of images from one ad. In one condition it described each batch freely. In an exploratory follow-up it examined every image, described the initial state of each batch and recorded subsequent changes in possession, position and appearance. Both runs used the same final writing instructions.
+We sent the same batches of sampled frames from one game ad to DeepSeek Flash through an API. With free-form notes, the final report fully described 79.1% of the target events. In an exploratory follow-up, we changed only the observation instructions. We asked the model to record the initial state of each batch and then describe changes image by image. Full coverage rose to 90.7%, at the cost of more tokens and more active request time. Against a separate workflow that reviewed batch boundaries, change notes used 50.7% fewer tokens and 53.2% less active request time.
 
-The follow-up report fully described 90.7% of the target events, a gain of 11.6 percentage points over free notes. Compared with a separate structured workflow that reviewed batch boundaries, it used 50.7% fewer tokens and 53.2% less active request time. In an independent local test with Qwen3-VL-2B-Instruct, exact request reuse cut calls and token use by 15.0% each with identical final choices.
+Tracing events through the workflow also revealed that a program can discard correctly observed actions during validation. Comparing intermediate notes with the final report helped us locate these omissions. Each condition produced one report for comparison. The evaluator knew the conditions. Whether the differences hold for other ads remains open.
 
-**Keywords**  game ad video understanding, automated analysis of user acquisition creatives, multimodal large language models, inference optimization, API calls, factual verification
-
-[English PDF](paper-en.pdf) · [Chinese text](paper-zh.md) · [Watch the ad](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [Event-by-event comparison](case/method.md) · [Worked equations](FORMULAS.md)
-
-<p align="center"><img src="case/f0020.jpg" width="150" alt="0.67 s" /> <img src="case/f0060.jpg" width="150" alt="2.00 s" /> <img src="case/f0120.jpg" width="150" alt="4.00 s" /> <img src="case/f0210.jpg" width="150" alt="7.00 s" /></p>
-
-Figure 1. At 0.67 s, a pink egg stands in front of the man in black. At 2.00 s, he holds a gold fishing rod. At 4.00 s, the man in red puts a blue egg on the counter. At 7.00 s, he walks away with a bottle fitted with a funnel.
+**Keywords**  game ad video understanding, automated analysis of user acquisition creatives, multimodal video analysis, cross-frame events, visual fact verification
 
 ## 1  Introduction
 
-Could an editor reconstruct a game ad from the report alone? A list of two men, a fishing rod and a bottle at a counter can be entirely correct and still leave the editor unsure whom to follow in the next shot. The report needs to say who left first and what each man took.
+**When a game ad performs well, what should the next round of variants change, and what must it preserve?**
 
-Game ads cut between live action, animation and gameplay. A prop can change while a character stands still. A rider remains in view while a raft, a fire and a shelter appear behind him. Familiar expectations can invite invented explanations, while a summary focused on the rider can omit what changed.
+User acquisition teams produce several versions of an ad, run them in separate tests and compare their performance. [AppsFlyer](https://www.appsflyer.com/company/newsroom/pr/gaming-marketing/) [1] reports that leading game advertisers produced 2,400 to 2,600 creative variations per quarter in 2025, up 25% to 30% year over year. When several scripts draw on one breakdown of the original ad, an omission can propagate through the whole set. A team may think it changed one feature while inadvertently changing something it meant to keep.
 
-We trace an event from the original images through the first observations and the notes passed to the writer to the final report. DeepSeek Flash handles the main ad. Separate local tests with Qwen3-VL-2B-Instruct examine single-image observations and exact request reuse. Each comparison stays within one model.
+AI has made it easier to generate variants. Describing the original can still be difficult. Some AI-generated game ads combine realistic images with highly abstract narratives. Time jumps, spatial relationships shift abruptly and successive states can defy physical intuition. The instant that surprises a viewer may be the very moment the team wants to preserve. A model that fills gaps with a plausible causal story can write that change out of the account.
 
-### Research questions
+Can we get a more complete account by changing how the model records its observations while holding the model and the images fixed? When the report omits an event, can we tell whether the loss occurred during observation, validation or writing? We trace target events from the video to the report and compare the resources each workflow used.
 
-**Which images reach the model?** How many images and initial calls does scheduled sampling require?
+## 2  What makes an ad breakdown verifiable?
 
-**How should changes be recorded?** With the same images, do initial states and changes preserve more events than free notes? Can validation discard an action already observed?
+### 2.1  Defining a complete event
 
-**Which calls can be skipped?** Can the application reuse an identical request without changing the final choice?
+A list of people and objects can be exhaustive and still tell a scriptwriter little about what happened. A usable account also specifies who acted, what changed and in what order.
 
-## 2  Related work
+A **target event** is a visible fact that a report should convey about a specified time interval. Each event has its own requirements. These may concern the actor, action, possession, appearance or sequence. One event can span several frames, and one frame can support several events.
 
-VideoAds tests detail retrieval, summarization and reasoning in fast-paced advertising. [1](https://openaccess.thecvf.com/content/ICCV2025/papers/Zhang_VideoAds_for_Fast-Paced_Video_Understanding_ICCV_2025_paper.pdf) OACap uses gaps in a caption to guide further observation. [2](https://arxiv.org/abs/2610.29327) We compare the notes and report separately to locate where a visible action went missing.
+| Level | Question | Treatment in this study |
+|---|---|---|
+| Objects and states | What is visible and in what state? | Record features, locations and relationships. |
+| Events and order | Who did what, and what changed? | Compare the sampled frames and the report against each requirement. |
+| Function and intent | Does the footage establish a use or motive? | Leave it unknown when direct evidence is lacking. |
+| Ad performance | Which edit affected views or installs? | Requires campaign data. We did not measure it. |
 
-Cheng and colleagues study the cost and quality of prompting with multiple examples in one API call. [3](https://aclanthology.org/2023.emnlp-industry.74/) We separate batching several images into one call from reusing a validated answer to an identical request.
+### 2.2  Related work and the question we ask
 
-## 3  Three rules for image selection, observation and reuse
+VideoAds [2] examines detail retrieval, summarization and reasoning in fast-paced ads. OACap [3] uses gaps in an existing description to guide further observation. Cheng et al. [4] study how combining examples in a single model request affects efficiency and performance. These studies provide context for ad understanding, additional observation and batching.
 
-Consider a vendor handing a lobster to a man. The application selects images under (1). A prompt guides DeepSeek Flash under (2). The application checks for repeats under (3), which we test separately with Qwen3-VL-2B-Instruct.
+We follow a fact as it passes through the stages of one workflow. First, we compare the sampled images with the initial notes. Next, we compare the text before and after validation to see which observations the program rewrote or removed. Finally, we compare the material delivered to the writer with the finished report. When the records do not identify where information was lost, we leave the cause unresolved.
 
-### 3.1  How often should we sample, and how many images go in one call?
+### 2.3  Units of comparison
 
-Adjacent frames often repeat the same background. Sending one frame per call also creates many requests. We sample at regular intervals and send several images together in time order.
+We compare four reports against the same 43 events from one ad. Adjacent events may share visual evidence or depend on the same identification. The differences describe this particular ad. A study of generalization would need independent ads as its units of analysis.
 
-<p align="center"><img src="equations/eq-01.png" width="600" alt="(1) Schedule the sample and batch" /></p>
+Two local checks use Qwen3-VL-2B-Instruct. One asks whether single-image notes support an account of a change across images. The other measures the savings from reusing identical requests. They use a different model, tasks and timing conventions. Section 7 reports them separately.
 
-Start at frame a and take every dth frame. Sample k, counted from zero, comes from frame sₖ. A batch holds up to m images. Batch numbers bₖ start at one. The floor brackets round down.
+## 3  Sampling, recording changes and reusing answers
 
-With a = 0, d = 10 and m = 29, sample 81 is frame 810. Dividing 81 by 29 and rounding down gives 2, so the image goes in batch 3. Frame 820 follows it in the same batch.
+The application selects and batches frames. The model examines each batch independently. The program restores chronological order before the model writes the final account. Code executes Equations (1) and (3). Equation (2) describes the task we give the model in its observation prompt.
 
-**With Equation (1), DeepSeek Flash saw 220 sampled images in eight initial calls, 90.0% fewer images than sending all 2,195 frames.**
+### 3.1  Which frames enter each request?
 
-### 3.2  How can short notes preserve a change of hands?
+Sending every frame would repeatedly submit similar images. A fixed schedule gives the comparison groups the same images and lets us trace each observation to a frame in the source.
 
-Repeatedly noting a lobster tells us little about who took it. Describe the first image in each batch in full. Inspect each later image and record what stopped being true and what became true.
+<p align="center"><img src="equations/eq-01.png" width="600" alt="Equation 1. sₖ = a + kd, bₖ = 1 + ⌊k/m⌋" /></p>
 
-<p align="center"><img src="equations/eq-02.png" width="600" alt="(2) Record changes in observable facts" /></p>
+A continuous segment starts at source frame a. The stride d is the difference in source frame numbers between successive samples. Samples start at k = 0, and sₖ is the corresponding source frame. Each batch holds at most m images. Batch numbers bₖ start at 1. The floor operator ⌊·⌋ rounds down. Sampling restarts after a gap in the source timeline.
 
-Sₖ and Sₖ₋₁ are the visible facts in the current and previous images, including subject, location, holder and state. The operator ∖ removes facts shared by both sets. Δₖ⁺ gives newly true facts and Δₖ⁻ gives those that ceased to hold.
+Here a = 0, d = 10 and m = 29. Frames 0 through 280 fill the first batch, and frame 290 starts the second. **The initial pass sent 220 of 2,195 frames in eight batches, 90.0% fewer images than sending every frame.** Short actions can fall between samples. We ran no full-frame baseline, so this calculation gives no measured speedup.
 
-In frame 810, the vendor and the man both hold the lobster. In frame 820, they no longer hold it together (Δₖ⁻) and he carries it to the right alone (Δₖ⁺). Compare only what can be assessed in both images. Mark obscured details as unknown.
+### 3.2  Record the initial state, then describe each change
 
-**On the same images, the DeepSeek Flash report using Equation (2) covered five more events in full on balance, a gain of 11.6 percentage points over free notes.**
+An object can remain visible while its state changes. At the start of each batch the model identifies people, objects, locations, possession and visible states. It looks for subjects afresh in every subsequent image before comparing it with the previous one. It merges only confirmed continuities and records frame numbers for changes, including brief events at the edges or in the background.
 
-### 3.3  When is a previous answer safe to reuse?
+<p align="center"><img src="equations/eq-02.png" width="600" alt="Equation 2. Δₖ⁺ = Sₖ ∖ Sₖ₋₁, Δₖ⁻ = Sₖ₋₁ ∖ Sₖ" /></p>
 
-Suppose we ask twice who holds the lobster in frame 820. Identical requests can share an answer. Asking about the color of the lobster requires a new call even with the same picture.
+Sₖ and Sₖ₋₁ contain facts that can be compared in the current and preceding image. The set difference ∖ removes the facts shared by both sets. Δₖ⁺ records facts that now hold. Δₖ⁻ records facts that have ceased to hold. Identity, correspondence and visibility must first be established. When occlusion, a cut or uncertain identity breaks that comparison, the state is unknown. Failure to see a fact once does not establish that it has changed.
 
-<p align="center"><img src="equations/eq-03.png" width="600" alt="(3) Reuse an identical validated answer" /></p>
+**The rule asks the model to write down what changed between two states.** The program supplies no object list and does not resolve identity for the model. Section 5 tracks gains and losses in the report.
 
-For request i, κ encodes the full request qᵢ, including settings, prompts, image bytes and order. Hᵢ contains keys for validated answers in this run of the same step. It starts empty. The symbol ∉ means absent. The indicator 1[ ] sets cᵢ to 1 for a new call and 0 to retrieve and recheck an answer.
+### 3.3  When is a previous answer reusable?
 
-**In the separate Qwen3-VL-2B-Instruct test, Equation (3) cut calls and token use by 15.0% each without changing any choices.**
+Adjacent tasks may ask the same question about the same image. A validated answer to an identical request can save a call.
 
-The duplicate question illustrates eligibility. No request in the main ad qualified for reuse.
+<p align="center"><img src="equations/eq-03.png" width="600" alt="Equation 3. cᵢ = 1[κ(qᵢ) ∉ Hᵢ]" /></p>
 
-[See frames 810 and 820 and the three worked examples](FORMULAS.md)
+For request qᵢ at position i, κ generates a key from model settings, prompts, input content, image bytes and order. Hᵢ starts empty and contains keys with validated answers from the same step in the current run. The symbol ∉ means “is absent from.” The indicator sets cᵢ to 1 for a new call. Otherwise cᵢ is 0 and the program retrieves and rechecks the earlier answer.
 
-### 3.4  How the development workflow turns a video into a report
+**Reuse avoids duplicate computation.** A different question about the same image requires a new call. No request qualified in the main case. Section 7.2 tests reuse independently.
 
-A user can attach one video to the workbench and ask for a breakdown. The application selects images, schedules tasks, checks references and combines the results. DeepSeek Flash observes the scene, revisits ambiguous actions, writes the report and assigns labels.
+## 4  Study design and scoring
 
-### Step 1. Identify the video and any work already done
+### 4.1  Which reports are comparable?
 
-The user can open a whole saved report or selected segments. A rewrite uses the evidence, description and approved labels of the selected revision. A fresh analysis starts from the video after the project and source have been checked.
+We selected a game ad that had exposed recognition errors during development. It contains 2,195 frames at 30 frames per second, spanning 73.17 seconds. We resized images from 720 × 1,280 to 432 × 768 pixels. Each condition ran in an isolated session with DeepSeek Flash in the enterprise harness. Sessions had no access to prior breakdowns or to the checklist. We compared one completed report per condition.
 
-### Step 2. Prepare pictures and sound on the same clock
+| Condition | What the model received and produced | Question |
+|---|---|---|
+| A  Self-directed | The model sampled every two seconds, then chose intervals to revisit. | How does the model inspect and summarize the ad on its own? |
+| B  Free notes | Describe each of eight fixed batches freely. Write from the notes in chronological order. | What does a fixed-input baseline produce? |
+| C  Structured review | Record actions, states and evidence in fields. Validate the fields and review batch boundaries. | Where does information change during review? |
+| C2  Change notes | Keep B’s inputs and writing task. Record initial states, changes and uncertainties. | What happens if only the observation instructions change? |
 
-The program indexes display frames and keeps their timestamps. Equation (1) restarts after a gap in the source clock. Text in the picture is read separately. Each batch can proceed as soon as its own inputs are ready. In parallel, the audio branch extracts the soundtrack and timestamps the dialogue.
+In A the user asked only for a breakdown. We disabled the default workflow and provided a read-only viewer. The viewer could return up to 220 images in at most 12 rounds. Each round retained at most the 50 most recent images. The model saw 114 distinct images. Its selection, context and report length differed from the other conditions, so we use A for description only.
 
-### Step 3. Identify subjects afresh in every batch
+B, C and C2 used the same 220 images selected by Equation (1). The first seven batches held 29 images each and the last held 17. At most three batches ran at once. As each finished, the next started. The program restored chronological order after all batches had returned. C also sent 78 image instances in eight review requests at seven boundaries. Appendix A distinguishes the development workflow from the study runs.
 
-There is no supplied roster. The model locates people, objects and background changes in every sampled image and records actions, positions, holders and frame references. It extends a record only while identity, relationships and state remain clear and stable. A handoff, transformation or reappearance starts a new record.
+**The closest comparison is B versus C2.** Neither reviewed boundaries. We designed C2 as an exploratory follow-up to B after reading the results for A, B and C. Comparing C with C2 changes both the note format and the review procedure, so it cannot isolate the effect of review.
 
-Equation (2) describes a difference in facts. A prompt guides the model in recognizing the change. The application checks the evidence and frame references. Under Equation (3), it can reuse a validated answer to an identical routine request in the same observation step and checks it again.
+### 4.2  What counts as a fully described event?
 
-### Step 4. Connect adjacent batches and locate gaps
+We listed visible events from the sampled images, then scored each event once per report. An account was complete if it met all requirements, partial if it met only some, contradictory if it contradicted a key fact, and missing if it never mentioned the event.
 
-As soon as two neighbors and the required audio evidence are ready, the reviewer can examine the join while other batches continue. It checks source images on either side of an uncertain identity or handoff, requests additional frames if needed and leaves unresolved details open.
+Full event coverage is the fraction of the 43 events described completely. It does not separately score timing errors, unsupported claims outside the checklist or narrative quality. It cannot establish the accuracy of every statement in the report.
 
-Once all observations and sound are available, a parallel lookup finds domain guidance, project methods and references to relevant cases. The program then links records for the same subject in video order, preserves the states before and after each change and flags gaps in images or evidence.
+The same AI assistant compiled the checklist and scored the reports with knowledge of their conditions. There was no independent human review. Events absent from the samples may also be absent from the checklist.
 
-### Step 5. Turn the timeline into a report, labels and a saved revision
+### 4.3  Resource use
 
-The model first writes a chronological account. Two branches then run in parallel. One writes the scene report and shot list and repairs flagged passages. The other assigns format and content labels from the same account. The program checks that both cite the same revision, archives the evidence and outputs together and returns the full report or selected segments.
+We count each image transmission, including repeats. Token counts come from the service logs. Cumulative time sums individual request durations. Active request time counts intervals with at least one request in progress, counting overlaps once. Both exclude offline preparation, manual pauses and the product’s text recognition, speech transcription, retrieval, tagging and archiving stages.
 
-Section 4 isolates visual inspection, notes, review and writing. Its results and times exclude audio, text recognition, knowledge retrieval, labeling and archiving.
+## 5  Results and resource use
 
-### 3.5  How the development workflow schedules eight batches
+### 5.1  Six events gained full coverage and one lost it
 
-For this 73.17 s ad the development workflow takes every tenth frame from 0 to 2,190. Its 220 images fill eight chronological batches. The first seven contain 29 images each and the last contains 17.
+*Table 1. Coverage of the same checklist. Each row totals 43 events.*
 
-**Table 1. From individual pictures to batches and neighboring pairs**
+| Condition | Full | Partial | Conflict | Missing | Full coverage |
+|---|---:|---:|---:|---:|---:|
+| A  Self-directed | 1 | 22 | 0 | 20 | 2.3% |
+| B  Free notes | 34 | 9 | 0 | 0 | 79.1% |
+| C  Structured review | 33 | 9 | 1 | 0 | 76.7% |
+| C2  Change notes | **39** | 4 | 0 | 0 | **90.7%** |
 
-| Stage | Input | Scheduling rule |
-| --- | --- | --- |
-| Sampling | 2,195 frames | Every tenth frame gives 220 images |
-| Observation | 220 images | 7 batches of 29 plus 1 of 17 |
-| Review | 8 sets of notes | 7 joins, from batches 1–2 through 7–8 |
+B and C2 mentioned all 43 events. Both described 33 in full and three only partially. The other seven changed category.
 
-**Batch size and concurrency are separate settings.** Observation and review share 29 slots. In a scheduler check using the source timestamps, all eight batches were ready and all eight tasks started. When batches 4 and 5 finished first, their review began while the other batches were still active.
+*Table 2. Paired changes in the reports. IDs follow the public event checklist.*
 
-The check used simulated completions without calling the model. Actual requests depend on input readiness and available slots.
+| ID | B → C2 | Difference in the account |
+|---|---|---|
+| 2 | Partial → Full | B placed the pink egg near the counter. C2 said it landed on the surface. |
+| 18 | Partial → Full | B said “red crustacean” on a counter. C2 specified a red lobster on the scale. |
+| 27 | Partial → Full | C2 mentioned the disappearance of the luggage as the tricycle appeared. |
+| 28 | Partial → Full | C2 distinguished hanging fabric beside the mattress from a canopy raised above it. |
+| 39 | Partial → Full | C2 identified the toothed mechanical fish that followed the tentacles. |
+| 40 | Partial → Full | C2 distinguished the mechanical fish from the later turtle with a transparent dome. |
+| 14 | Full → Partial | C2 recorded the states before and after the drop but missed the action. |
 
-### 3.6  Measured concurrency in the study runs
+The difference was 11.6 percentage points. Event 18 involved the name and placement of an object. Events 39 and 40 shared a transformation. The net gain of five includes both recognition and sequencing, so attributing the entire gain to cross-frame reasoning would overstate the evidence.
 
-The study capped observation at three concurrent calls for free notes (B), structured review (C) and the exploratory change notes (C2). Dispatch and return times confirm a peak of three outstanding calls in each first pass.
+Neither report fully covered events 10, 22 and 33. They omitted the other hand on the handlebar, the return of the fish’s stripes and the change to the front of the truck. C’s one contradiction was event 22, where the report described several fish in place of one.
 
-**Table 2. Initial calls in the DeepSeek Flash follow-up C2. Seconds since the first dispatch.**
+### 5.2  The cost comparison depends on the baseline
 
-| Batch | Source frames | Images | Start | End | Follows batch |
-| --- | --- | --- | --- | --- | --- |
+*Table 3. Model requests and resource use. Times are in seconds.*
+
+| Run | Calls | Images sent | Tokens | Cumulative | Active time |
+|---|---:|---:|---:|---:|---:|
+| A | 13 | 564 | 285,889 | 89.55 | 89.55 |
+| B | 10 | 220 | 164,128 | 261.50 | 123.83 |
+| C | 18 | 298 | 453,487 | 1,078.32 | 467.13 |
+| C2 | 10 | 220 | 223,365 | 487.69 | 218.84 |
+
+**Compared with free notes (B),** C2 also made 10 calls and fully covered five more events on balance. It used 59,237 more tokens (36.1%) and about 95 more seconds of active request time (76.7%). Equal call counts did not imply equal costs.
+
+**Compared with structured review (C),** C2 used 50.7% fewer tokens and 53.2% less active request time. The format and review count both changed. We cannot allocate these savings to a single change. Reuse saved no calls in the main case.
+
+## 6  Tracing differences back to the footage
+
+[Watch the ad](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [Read the event comparisons](case/method.md) · [Trace event 5](case/trace.md)
+
+### 6.1  The canopy changed within one batch
+
+<p align="center"><img src="case/f1140.jpg" width="150" alt="Frame 1140 at 38.00 s" /> <img src="case/f1150.jpg" width="150" alt="Frame 1150 at 38.33 s" /> <img src="case/f1160.jpg" width="150" alt="Frame 1160 at 38.67 s" /> <img src="case/f1170.jpg" width="150" alt="Frame 1170 at 39.00 s" /></p>
+
+*Figure 1. Event 28 at 38.00, 38.33, 38.67 and 39.00 seconds. The first two images belong to batch 4 and the last two to batch 5.*
+
+At the end of batch 4 the wooden platform already held a fire and a mattress. The first two images of batch 5 were about a third of a second apart. In frame 1,160, fabric hung behind the mattress to the right. In frame 1,170, a canopy stood above the mattress.
+
+B listed the mattress, fabric and fire together. C2 separated the hanging fabric and the raised canopy into two successive states. Neither condition reviewed the boundary. These images alone cannot establish whether the fabric was the same piece.
+
+### 6.2  An action fell between two samples
+
+<p align="center"><img src="case/f0470.jpg" width="150" alt="Frame 470 at 15.67 s" /> <img src="case/f0475.jpg" width="150" alt="Frame 475 at 15.83 s" /> <img src="case/f0478.jpg" width="150" alt="Frame 478 at 15.93 s" /> <img src="case/f0480.jpg" width="150" alt="Frame 480 at 16.00 s" /></p>
+
+*Figure 2. Event 14 at 15.67, 15.83, 15.93 and 16.00 seconds. We retrieved the two middle frames afterwards. B and C2 received only the first and last images in this sequence.*
+
+**In the footage,** the man holds two items above the hopper at 15.67 seconds. Frames 475 and 478 show the bottle dropping in. By 16.00 seconds the items have left his hands, but his arms are still coming down.
+
+**In the reports,** B explicitly described the man putting or throwing the items in. C2 placed the items above the hopper at 16.00 seconds and the man’s hands down at 16.33 seconds. Those are the model’s timestamps, later than the visible action. C2 scored partial because it omitted the act of dropping the items in. Timing errors received no separate penalty.
+
+B described the action correctly even though neither set of sampled images directly showed the bottle falling.
+
+### 6.3  Recognizing the rod and identifying who took it
+
+<p align="center"><img src="case/f0020.jpg" width="150" alt="Frame 20 at 0.67 s" /> <img src="case/f0050.jpg" width="150" alt="Frame 50 at 1.67 s" /> <img src="case/f0060.jpg" width="150" alt="Frame 60 at 2.00 s" /> <img src="case/f0110.jpg" width="150" alt="Frame 110 at 3.67 s" /></p>
+
+*Figure 3. Event 5. At 0.67 seconds a pink egg sits in front of the man in black. At 1.67 seconds a gold fishing rod is already visible above him. At 2.00 seconds he holds it with both hands. At 3.67 seconds he carries it away to the left.*
+
+“A gold fishing rod appears” leaves its eventual owner unclear. The records for event 5 show how C lost this information.
+
+| Stage in C | What survived at each step |
+|---|---|
+| Initial observation | The notes marked frames 50–110 and recorded the man holding the rod in both hands, turning and walking left. |
+| Validation | A separate field for supporting evidence was empty. The program replaced the action with a review flag, retaining the time and object name. |
+| Writing | The record no longer identified the holder or his direction. The final report mentioned only the rod’s appearance. |
+
+Event 5 lies inside batch 1. Reviewing the boundary between frames 280 and 290 would miss it. Similar substitutions occurred for events 3, 5, 6 and 7, four of the five events that lost full coverage in C relative to B. The cause for event 35 remains unresolved.
+
+One option is to preserve the observation and its frame numbers, flag the missing evidence separately and revisit that interval. We have not tested how many actions this would recover.
+
+### 6.4  Why record a handoff if the object stays visible?
+
+<p align="center"><img src="case/f0790.jpg" width="150" alt="Frame 790 at 26.33 s" /> <img src="case/f0800.jpg" width="150" alt="Frame 800 at 26.67 s" /> <img src="case/f0810.jpg" width="150" alt="Frame 810 at 27.00 s" /> <img src="case/f0820.jpg" width="150" alt="Frame 820 at 27.33 s" /></p>
+
+*Figure 4. Event 20 at 26.33, 26.67, 27.00 and 27.33 seconds. The vendor hands the lobster back to the man.*
+
+Both people support the lobster in frame 810. In frame 820 the vendor has let go and the man holds it alone. The object name is unchanged. Equation (2) captures the end of joint support and the start of sole possession.
+
+B, C and C2 all covered this handoff fully. It illustrates how the rule works and contributes no gain to C2.
+
+## 7  Two separate checks
+
+### 7.1  Do single-image observations survive in the report?
+
+We took frames 0, 10, 20, 30, 40 and 50 from each of three other ad openings. A local Qwen3-VL-2B-Instruct model saw one image per call. We asked for either a paragraph or an inventory of objects, positions and states. For 14 changes, we checked whether the two observations described the states before and after the change.
+
+*Table 4. States recorded in the initial observations. Each row covers 14 changes.*
+
+| Instruction | Neither | Before only | After only | Both |
+|---|---:|---:|---:|---:|
+| Paragraph | 10 | 2 | 2 | 0 |
+| Object, position and state inventory | 8 | 0 | 4 | 2 |
+
+The inventory preserved both states for two changes. A person lying on a bed sat up, and a red pen moved from the right of the image to the upper left. Whether the writer organized the observations by time or by object, only the person sitting up survived in full. Both pen positions appeared in the notes, yet the report never fully described the movement.
+
+The model could not compare adjacent pictures during single-image observation. This check shows why it is useful to inspect the final report even if both states are present in the notes. It addresses a different question from the batched comparison in Section 5.
+
+### 7.2  How many identical requests can be avoided?
+
+We reused the three openings from Section 7.1. Six images per clip yielded five adjacent image pairs, for **15 pairs in total**. We asked two questions about each pair, giving 30 paired decisions. Each question required separate observations of the two images, or 60 calls if all requests were recomputed.
+
+The second image in one pair can be the first in the next. Under Equation (3), we retrieved earlier answers and option scores only when the image, question and model settings also matched. Both conditions recomputed the final choice. Recalculation ran first for 15 decisions and reuse ran first for the other 15.
+
+*Table 5. Reuse of identical requests in the local test.*
+
+| Condition | Calls | Tokens | Local seconds | Agreement |
+|---|---:|---:|---:|---:|
+| Recompute | 60 | 25,888 | 15.26 | Baseline |
+| Reuse | 51 | 22,002 | 13.22 | 30/30 |
+
+Both conditions used Qwen3-VL-2B-Instruct locally. Timing included lookup, inference, recording and selection, excluding startup and warm-up. Reuse avoided nine calls. Both call count and token use fell by about 15.0%, and cumulative local time fell by 13.4%.
+
+All 30 final choices matched the recomputed choices. Some questions concerned text or numbers on screen. This check measures agreement and resource use only. We exclude it from visual event coverage. An incorrect answer can also be reused unchanged.
+
+## 8  Discussion and conclusions
+
+### 8.1  Did recording changes improve completeness?
+
+A team preparing variants needs to know which features stayed constant and which changes would alter the sequence if lost. In this case, **when the same model saw the same images, recording an initial state and subsequent changes yielded a more complete report than free notes.** Both mentioned every event on the checklist. What differed was whether they conveyed the order, participants and outcome.
+
+Change notes gained full coverage on six events and lost it on one, a net increase of 11.6 percentage points. An event-by-event comparison can tell an editor which intervals warrant a second look. The checklist cannot identify which change influenced campaign performance.
+
+### 8.2  Where should an editor look for a missing action?
+
+First inspect what the model received. The instant the man dropped the bottle into the hopper fell between samples. If that action matters to the account, the editor needs to check the source footage between those frames.
+
+Next, look at how the model organized its observations. The images before and after the canopy appeared were in the same batch. Listing the objects together obscured their order. Describing the states separately preserved it.
+
+Finally, compare the text before and after validation. The first observation already described the man leaving with his fishing rod. A check for a missing evidence field replaced that description. More boundary checks would be unlikely to recover this action inside a batch. A useful next test is to preserve the original observation and review the frames it cites.
+
+### 8.3  Can a more complete account also cost less?
+
+Among the three fixed-sample conditions, free notes cost the least and change notes covered the most events fully. Change notes used less active request time and fewer tokens than structured review. They still cost more than free notes and lost an action that free notes had covered. If preserving previously correct observations takes priority, the current evidence does not justify replacing the baseline outright.
+
+The separate reuse check shows how repeated work can be avoided. Because the main case had no identical requests, those savings cannot be attributed to the complete ad breakdown.
+
+For a team developing variants, the practical result is an account it can check against the source. The next test is whether change notes can recover missing events while retaining previously correct facts on new ads under a matched budget.
+
+## Appendix A  Development workflow and study runs
+
+### A.1  From upload to the completed report
+
+The development system has five stages. The main case tests image selection, observation, selected validation steps and writing. Text recognition, speech processing, retrieval and tagging have separate roles and do not contribute to the visual scores.
+
+| Stage | How the program and model work together |
+|---|---|
+| 1  Identify the source | Check the project and report version. Retain that version’s evidence for a rewrite. Extract frames for a new video. |
+| 2  Align the clocks | Index source frames by presentation time. Start a new segment after a gap. Recognize text separately for each extracted batch. In parallel, extract audio, transcribe speech and timestamp it. |
+| 3  Observe batches | Dispatch each batch when its inputs are ready. The model identifies subjects and states in every image and notes changes with frame numbers. The program checks for identical requests before dispatch. |
+| 4  Join segments | Review neighboring endpoints as soon as both batches and the required audio are ready. Revisit source images if needed while other batches continue. Once observations and audio are ready, look up domain knowledge and prior cases. Preserve evidence gaps in the merged notes. |
+| 5  Write and archive | Reconstruct the timeline. One branch writes the report and shot-by-shot script while the other selects labels. Check versions and save the evidence and outputs. |
+
+### A.2  Batch size and simultaneous requests
+
+Each batch holds up to 29 images. Separately, observation and boundary review share 29 slots in the development system. A scheduling check using this video’s timestamps and simulated responses started eight ready batches at once. It made no model calls.
+
+We limited initial observation to three concurrent batches in B, C and C2. The recorded peak was three in each run. C2 started batches 1, 2 and 3 together. Batch 3 returned first, and batch 4 took its place two milliseconds later. The first pass took 174.285 seconds. The 218.84 seconds of active time in Table 3 also include tool selection and writing.
+
+*Table 6. Initial calls in C2. Sample every tenth frame. Times in seconds from the first dispatch.*
+
+| Batch | Frame range | Images | Sent | Returned | After batch |
+|---|---|---:|---:|---:|---:|
 | 1 | 0–280 | 29 | 0.000 | 50.763 | — |
 | 2 | 290–570 | 29 | 0.000 | 56.091 | — |
 | 3 | 580–860 | 29 | 0.000 | 24.491 | — |
@@ -147,180 +311,44 @@ The study capped observation at three concurrent calls for free notes (B), struc
 | 7 | 1740–2020 | 29 | 78.787 | 142.228 | 4 |
 | 8 | 2030–2190 | 17 | 124.532 | 174.285 | 6 |
 
-Batch 3 returned at 24.491 s. Just 2 ms later batch 4 started while 1 and 2 were still active. The next batch took each free slot. Writing followed video order.
+<p align="center"><img src="case/timing.png" width="840" alt="Three concurrent slots in C2. Batch 4 follows 3, while 1 and 2 are still active." /></p>
 
-<p align="center"><img src="case/timing.png" width="840" alt="Batch 5 follows 1. Batches 6 and 8 follow 2. Batches 4 and 7 follow 3." /></p>
+B and C2 each used one call for tool selection, eight for observation and one for writing. After initial observation, C made eight review calls at seven boundaries. The extra call at the boundary between batches 4 and 5 checked the rider’s hand and handlebar. In A, repeatedly supplying earlier images brought the total to 564 image transmissions.
 
-Each row is a slot. Bars show batch numbers and elapsed time for the initial client calls only.
+## Appendix B  Proposed validation and study materials
 
-[Dispatch and return times for all 24 batches](case/schedule.csv) · [Reconstruct from call records](case/schedule.py)
+### B.1  Questions for future tests
 
-## 4  Case study of four reports on the same game ad
+Select ads that played no role in development. Fix prompts, sampling and scoring rules in advance. Test each ad in four conditions by crossing free notes and change notes with boundary review on and off. In a separate comparison, hold the observations fixed and vary only the handling of missing fields to see whether previously observed actions survive.
 
-### 4.1  DeepSeek Flash in three conditions and one exploratory follow-up
+Repeat each condition and shuffle the reports. Two independent reviewers blinded to condition should inspect the footage, mark whether the samples include the key actions and score completeness, unsupported claims and timing errors. Report paired differences by ad, agreement between reviewers and variation across runs, including comparisons under matched budgets.
 
-We chose an ad that had exposed errors involving people and props. It has 2,195 frames at 30 fps over 73.17 seconds. We resized images from 720 × 1,280 to 432 × 768. Each run used DeepSeek Flash in a fresh enterprise Harness session without search, past answers or the scoring list.
+### B.2  Data and reproduction
 
-**A. Model-selected views.** We disabled the default workflow. The model received a read-only viewer and the request “Break down this video.” We allowed 220 returned images over at most 12 rounds and requested a report at the limit. The model sampled every two seconds and revisited portions. It saw 114 distinct images with the latest 50 available in context.
+AI assisted with organization, interpretation and writing. This revision uses the reports, request logs and scores from version 23. We made no new model calls. The two intermediate frames in Figure 2 were retrieved for this revision and did not change the scores.
 
-**B. Free notes on fixed samples.** We took every tenth frame from 0 through 2,190. The model freely described the 220 images in eight batches. A final request used the notes to write a chronological account.
+[Supporting dataset DOI 10.57967/hf/12639](https://doi.org/10.57967/hf/12639) · [Watch the original ad](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4)
 
-**C. Structured notes and boundary review.** The model saw the same initial images as B and recorded subjects, states, actions and evidence. Once all eight batches returned, eight review calls across seven boundaries added 78 image inputs. We merged the records and used the same writing instruction as B.
+[43 event scores](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/case/events.csv) · [Validation trace](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/case/trace.md) · [Batch schedule](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/case/schedule.csv) · [Workflow](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/PROCESS.md) · [Worked equations](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/FORMULAS.md)
 
-**C2. Initial state followed by changes.** After reviewing the first three runs, we returned to B and changed only the observation instructions. The model described the first image of each batch in full, inspected every subsequent image and noted changes and uncertainties under Equation (2). It retained B’s images, batches and writing instructions, with no extra boundary review.
+[Request log](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/case/calls.csv) · [Report B](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/case/B.txt) · [Report C](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/case/C.txt) · [Report C2](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/case/C2.txt) · [Single-image notes](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/event_trace.csv) · [Reuse records](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/20cb374257867e58b3d8edd16b5216f1716bbe34/reuse.csv)
 
-### Which stages are held fixed?
+Follow the [data guide](https://github.com/REDLIUSIKE/game-ad-video-understanding/blob/main/DATA.md) to obtain the materials. Run these commands in the repository root. They check the main case, batch timings, equation examples, single-image observations and call costs, respectively.
 
-We checked image content and order in B, C and C2. Each writer received only that run’s notes in video order with the same writing instructions. C used the workbench observation and review stages but deferred reviews until the first pass was complete. A second request on the join between batches 4 and 5 checked the rider’s hands and handlebars. Seven joins therefore required eight calls, with a peak of three in flight.
-
-C2 used one visual pass. It applied the development version’s state rule in short chronological notes. None of the study runs invoked the entire delivery workflow.
-
-[Original video](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [All 43 judgments](case/method.md) · [Raw A](case/A.txt) · [B](case/B.txt) · [C](case/C.txt) · [Follow-up C2](case/C2.txt)
-
-### 4.2  How many events did each report cover, and at what cost?
-
-We specified 43 events from the sampled images before reading the reports. A full description identifies the key subject, action and transition. We distinguish partial descriptions, contradictions and omissions. The same AI assistant prepared the list and scored the reports with group labels visible. There was no independent human review.
-
-**Table M1. Event coverage in the DeepSeek Flash reports. C2 was added after viewing the main results.**
-
-| Path | Full | Partial | Conflict | Absent | Full share |
-| --- | --- | --- | --- | --- | --- |
-| A | 1 | 22 | 0 | 20 | 2.3% |
-| B | 34 | 9 | 0 | 0 | 79.1% |
-| C | 33 | 9 | 1 | 0 | 76.7% |
-| C2 | 39 | 4 | 0 | 0 | 90.7% |
-
-A had a different brief, set of images, context and report length from B. Its 2.3% describes coverage of the listed events in this particular response. B and C2 provide the closest comparison of note formats.
-
-**Table M2. DeepSeek Flash usage. Both time columns are in seconds.**
-
-| Path | Calls | Images | Tokens | Sum | Active |
-| --- | --- | --- | --- | --- | --- |
-| A | 13 | 564 | 285,889 | 89.55 | 89.55 |
-| B | 10 | 220 | 164,128 | 261.50 | 123.83 |
-| C | 18 | 298 | 453,487 | 1,078.32 | 467.13 |
-| C2 | 10 | 220 | 223,365 | 487.69 | 218.84 |
-
-**Why do eight batches require ten calls?** In B and C2 the model first selected a tool, then inspected eight batches and wrote one report. C added eight boundary reviews for a total of 18 calls. A had 12 tool rounds followed by a report, or 13 calls.
-
-We count an image each time it enters a request, so A’s 114 distinct pictures account for 564 inputs. Token counts come from the service. Summed time adds all call durations. Active time counts overlaps once. Both exclude offline preparation and manual pauses.
-
-C gained four full events over B and lost five. Both the format and the review process changed. Review calls used some of the same images with different questions, so Equation (3) could skip none of them.
-
-The archive includes per-call frame indices, tokens, times and event decisions. Run `python case/audit.py` to recompute the tables.
-
-### 4.3  Where did the account of the man leaving with the rod go missing?
-
-Item 5 asks who left with the fishing rod. DeepSeek Flash answered that question in B and C2. The report in C described the rod above the man’s head but omitted his departure with it. We traced the event through the stages of C.
-
-<p align="center"><img src="case/f0050.jpg" width="150" alt="1.67 s" /> <img src="case/f0060.jpg" width="150" alt="2.00 s" /> <img src="case/f0100.jpg" width="150" alt="3.33 s" /> <img src="case/f0110.jpg" width="150" alt="3.67 s" /></p>
-
-Figure 2. Frames 50, 60, 100 and 110. The gold rod appears above the man in black. He holds it across his body with both hands, turns and walks to the left with it.
-
-### Tracing one action from observation to report
-
-**Observation.** All four images fell in batch 1. The first answer described the two-handed grip, the turn and the departure to the left. It also supplied the first and last frame numbers.
-
-**Validation.** In addition to frame numbers, the program required a separate field explaining the visual evidence. It was blank. The check replaced the action with an uncertainty notice, keeping the time and the name of the object.
-
-**Writing.** This entry no longer said who held the rod or where he went. The final report also left that out. The action fell within batch 1, well before the join at frames 280 and 290. The subsequent review did not restore it.
-
-### What should a workflow check?
-
-The same replacement affected records for items 3, 5, 6 and 7. The loss of the white cabin in item 35 remains unexplained. This audit identifies where four entries changed. It cannot tell us how many complete events a different check would recover.
-
-**A blank field and an unclear image call for different checks.** A missing field could trigger another look at the cited frames. An obscured action should remain uncertain. This proposed change still needs a controlled test.
-
-[Four entries before and after validation](case/trace.md) · [Final report in C](case/C.txt)
-
-### 4.4  What appeared on the raft, and in what order?
-
-Both B and C2 identified the man who took the rod. Item 28 shows a difference linked to Equation (2). The scene spans batches 4 and 5. DeepSeek Flash received the same images in both runs and neither included a separate boundary review.
-
-<p align="center"><img src="case/f1130.jpg" width="150" alt="37.67 s" /> <img src="case/f1140.jpg" width="150" alt="38.00 s" /> <img src="case/f1150.jpg" width="150" alt="38.33 s" /> <img src="case/f1170.jpg" width="150" alt="39.00 s" /></p>
-
-Figure 3. At 37.67 s an empty wooden platform trails the vehicle. A fire appears at 38.00 s, then a mattress comes into view at 38.33 s. At 39.00 s a green canopy stands over the mattress.
-
-### Where the batch split falls
-
-Equation (1) ends batch 4 at frame 1,150 and begins batch 5 at frame 1,160. Describing the fabric as part of the background can hide the moment when it becomes a canopy.
-
-**B, free notes.** The report mentioned the fire and mattress. It then listed bedding, fabric, fire and other objects together. A reader could identify the contents of the raft but could not tell when the fabric became a shelter.
-
-**C2, initial state and changes.** The account established the fabric beside the mattress at 38.67 s, then described it forming a canopy over the mattress at 39.00 s. The two entries preserve the order of construction.
-
-### What changed across the whole ad?
-
-C2 retained 33 of the 34 events fully described in B. On item 14 it mentioned objects above the hopper and hands lowering but omitted the act of putting the objects in. It gained items 2, 18, 27, 28, 39 and 40. The net gain was five events, from 79.1% to 90.7%.
-
-C2 used 36.1% more tokens and 76.7% more active request time than B. Against C, it used 50.7% fewer tokens and 53.2% less active time. C2 also omitted the separate review pass, so Equation (2) alone cannot account for those savings.
-
-[Report B](case/B.txt) · [Report C2](case/C2.txt) · [Event decisions](case/method.md)
-
-## 5  Separate tests of event recording and request reuse
-
-In the main ad one model handled both observation and writing, and no request qualified for reuse. We examined two separate questions with a local Qwen3-VL-2B-Instruct model. Do observations survive writing? When can a repeat call be skipped?
-
-### 5.1  Does a better inventory ensure a more complete account?
-
-For each of three other ad openings we took frames 0, 10, 20, 30, 40 and 50. Qwen3-VL-2B-Instruct saw one picture per request. It wrote either a paragraph or an inventory of objects, positions and states. We checked whether the notes across paired images recorded both endpoints of each change.
-
-**Table 3. Which endpoints did the initial notes preserve for the same 14 changes?**
-
-| Notes | Neither | Start only | End only | Both |
-| --- | --- | --- | --- | --- |
-| Paragraph | 10 | 2 | 2 | 0 |
-| Inventory | 8 | 0 | 4 | 2 |
-
-The inventory captured two transitions at both endpoints. A man went from lying in bed to sitting up. A red pen moved from the right to the upper left of the picture. Both chronological and subject-based reports fully preserved only the first transition.
-
-Identifying an object in each image is a first step. Equation (2) also asks the model to connect the states explicitly. This test isolates the first step. B and C2 in the main case compare the complete note instructions.
-
-### 5.2  Does reusing a single answer change the paired decision?
-
-We used local Qwen3-VL-2B-Instruct for 30 paired decisions, asking about each time point separately. One run recomputed every answer. The other retrieved answers and option scores for exact repeats under Equation (3). Both recomputed the final paired decision. Each method ran first on 15 pairs.
-
-**Table 4. Local calls and total time for the same 30 paired decisions**
-
-| Method | Calls | Tokens | Local time (s) | Agreement |
-| --- | --- | --- | --- | --- |
-| Recompute | 60 | 25,888 | 15.26 | Reference |
-| Exact reuse | 51 | 22,002 | 13.22 | 30/30 |
-
-Reuse avoided nine calls. Calls and tokens each fell 15.0% and local time fell 13.4%. Timing covers lookup, inference, recording and selection, excluding startup and warmup. All 30 paired choices agreed. Agreement establishes that the choices were preserved in this run, without establishing their correctness.
-
-Run `python audit_events.py --check` and `python audit_calls.py --check` to verify these records.
-
-[Observation records](event_trace.csv) · [Reuse records](reuse.csv) · [Study materials](PROCESS.md)
-
-## 6  Conclusion
-
-Who took what? The man in black left with the gold fishing rod. The man in red took the bottle fitted with a funnel. To reconstruct those shots, an editor needs a report that preserves the action through image selection, observation, validation and writing.
-
-### How should images reach the model?
-
-Equation (1) selected 220 of 2,195 frames, reducing initial image inputs by 90.0%. DeepSeek Flash received eight batches. Brief events may fall between samples. We did not time a run on every frame.
-
-### How can a report retain more changes?
-
-On the same images, initial states and changes under Equation (2) gained six complete events over free notes, including the canopy, and lost one action at the hopper. The net gain was five events, or 11.6 percentage points. The fishing rod shows why validation must also be checked against what survives in the report.
-
-### Which calls can be avoided?
-
-Recording changes used 50.7% fewer tokens and 53.2% less active time than the structured review workflow. Free notes cost less still. Separately, Equation (3) saved 15.0% of calls with unchanged choices on local Qwen3-VL-2B-Instruct. The main ad had no exact repeats, so the savings cannot be combined.
-
-### Scope and next test
-
-We evaluated one report per condition on a selected ad. C2 was exploratory. Event coverage excludes extra claims and timestamp errors. A next test should fix sampling and writing instructions on unseen ads and ask blinded reviewers to check omissions, new errors and the survival of correct actions.
-
-AI assisted with organization, event assessment and writing. The release includes the video, call statistics, event decisions and analysis scripts.
+```text
+python case/audit.py
+python case/schedule.py
+python case/rules.py
+python audit_events.py --check
+python audit_calls.py --check
+```
 
 ## References
 
-1. Zheyuan Zhang et al., [VideoAds for Fast-Paced Video Understanding](https://openaccess.thecvf.com/content/ICCV2025/papers/Zhang_VideoAds_for_Fast-Paced_Video_Understanding_ICCV_2025_paper.pdf), ICCV, 2025.
+1. AppsFlyer. [State of Gaming for Marketers 2026](https://www.appsflyer.com/company/newsroom/pr/gaming-marketing/). Report highlights, January 14, 2026.
 
-2. Hao Shi et al., [OACap: Caption-Guided Active Observation for Detailed Video Captioning](https://arxiv.org/abs/2610.29327), arXiv:2610.29327, 2026.
+2. Zheyuan Zhang et al., [VideoAds for Fast-Paced Video Understanding](https://openaccess.thecvf.com/content/ICCV2025/papers/Zhang_VideoAds_for_Fast-Paced_Video_Understanding_ICCV_2025_paper.pdf), ICCV, 2025.
 
-3. Zhoujun Cheng, Jungo Kasai, and Tao Yu, [Batch Prompting: Efficient Inference with Large Language Model APIs](https://aclanthology.org/2023.emnlp-industry.74/), EMNLP Industry Track, 2023.
+3. Hao Shi et al., [OACap: Caption-Guided Active Observation for Detailed Video Captioning](https://arxiv.org/abs/2610.29327), arXiv:2610.29327, 2026.
 
-[Source dataset DOI 10.57967/hf/12639](https://doi.org/10.57967/hf/12639)  ·  [Analysis code](https://github.com/REDLIUSIKE/game-ad-video-understanding)
+4. Zhoujun Cheng, Jungo Kasai, and Tao Yu, [Batch Prompting: Efficient Inference with Large Language Model APIs](https://aclanthology.org/2023.emnlp-industry.74/), EMNLP Industry Track, 2023.

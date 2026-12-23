@@ -3,7 +3,7 @@
 [中文论文](paper-zh.md) · [English manuscript](paper-en.md) · [公式与算例 / Worked equations](FORMULAS.md) · [73 秒原片 / Watch the ad](https://huggingface.co/datasets/RedLiuSiKe/game-ad-video-understanding/resolve/main/case/source.mp4) · [数据说明 / Data guide](DATA.md)
 
 ## 开发版工作流
-### 3.4　开发版工作流怎样把原片变成一份拆解稿？
+### A.1　开发版工作流怎样把原片变成一份拆解稿？
 
 在企业工作台里上传一条视频，要求“拆一下这条片子”，就可以启动素材分析。程序负责取图、安排任务、核对依据和合并结果。DeepSeek Flash 负责观察画面、复核有歧义的动作、写稿和选择标签。完整流程如下。
 
@@ -31,9 +31,9 @@
 
 模型先按播放顺序还原整条片子，再让两项工作同时进行。一边按场景写报告和逐镜脚本，检查后只修正有问题的内容。另一边根据同一份描述选择形式和元素标签。程序确认报告与标签引用了同一版描述，再把证据、描述、报告和标签一起存档，交付整份报告或指定片段。
 
-第 4 节只比较选图、观察、复核与成稿。声音、文字识别、知识检索、标签和归档均不计入主案例的效果和耗时。
+第 4 至 6 节只比较选图、观察、复核与成稿。声音、文字识别、知识检索、标签和归档均不计入主案例的效果和耗时。
 
-### 3.5　开发版怎样安排这 8 批画面？
+### A.2　开发版怎样安排这 8 批画面？
 
 把这条 73.17 秒广告交给开发版，程序从第 0 帧开始，每 10 帧取一张，到第 2,190 帧结束。220 张图按时间顺序分成 8 批。每批最多 29 张，前 7 批各 29 张，末批 17 张。
 
@@ -49,7 +49,7 @@
 
 这次检查用模拟返回验证任务顺序，没有调用模型。实际同时发出多少请求，取决于各批何时就绪和当时有多少空位。
 
-### 3.6　论文实验怎样调度，实际同时发了几批？
+### 论文实验怎样调度，实际同时发了几批？
 
 为了让自由描述（B）、结构化核验（C）和按变化记录的补测（C2）在相同条件下看图，实验程序统一限制为 3 批并发。逐次核对请求的发出和返回时间，三组首轮的并发峰值都是 3。
 
@@ -79,12 +79,12 @@
 | 核对什么 | 查看哪一步 |
 | --- | --- |
 | 谁带走了鱼竿？ | [同一条动作在核验前后的变化](case/trace.md) → [C 组写稿材料](case/C-notes.txt) → [C 组报告](case/C.txt) |
-| 木筏上的篷布何时撑开？ | 把第 4、5 批接起来，逐条对照 [B 的记录](case/B-notes.txt) 和 [C2 的记录](case/C2-notes.txt)，再看 [B 的成稿](case/B.txt) 和 [C2 的成稿](case/C2.txt) |
+| 木筏上的篷布何时撑开？ | 关键的第 1,160、1,170 帧都在第 5 批。逐条对照 [B 的记录](case/B-notes.txt) 和 [C2 的记录](case/C2-notes.txt)，再看 [B 的成稿](case/B.txt) 和 [C2 的成稿](case/C2.txt) |
 | 换一种记录方法，哪些事件补全了？ | [中文逐项对照](case/zh.md) · [原始判定](case/events.csv) · [汇总](case/summary.csv) |
 
 ## Development workflow
 
-### 3.4  How the development workflow turns a video into a report
+### A.1  How the development workflow turns a video into a report
 
 A user can attach one video to the workbench and ask for a breakdown. The application selects images, schedules tasks, checks references and combines the results. DeepSeek Flash observes the scene, revisits ambiguous actions, writes the report and assigns labels.
 
@@ -112,9 +112,9 @@ Once all observations and sound are available, a parallel lookup finds domain gu
 
 The model first writes a chronological account. Two branches then run in parallel. One writes the scene report and shot list and repairs flagged passages. The other assigns format and content labels from the same account. The program checks that both cite the same revision, archives the evidence and outputs together and returns the full report or selected segments.
 
-Section 4 isolates visual inspection, notes, review and writing. Its results and times exclude audio, text recognition, knowledge retrieval, labeling and archiving.
+The case study in Sections 4–6 isolates visual inspection, notes, review and writing. The results and times exclude audio, text recognition, knowledge retrieval, labeling and archiving.
 
-### 3.5  How the development workflow schedules eight batches
+### A.2  How the development workflow schedules eight batches
 
 For this 73.17 s ad the development workflow takes every tenth frame from 0 to 2,190. Its 220 images fill eight chronological batches. The first seven contain 29 images each and the last contains 17.
 
@@ -130,7 +130,7 @@ For this 73.17 s ad the development workflow takes every tenth frame from 0 to 2
 
 The check used simulated completions without calling the model. Actual requests depend on input readiness and available slots.
 
-### 3.6  Measured concurrency in the study runs
+### Measured concurrency in the study runs
 
 The study capped observation at three concurrent calls for free notes (B), structured review (C) and the exploratory change notes (C2). Dispatch and return times confirm a peak of three outstanding calls in each first pass.
 
@@ -158,15 +158,15 @@ Each row is a slot. Bars show batch numbers and elapsed time for the initial cli
 ## Trace a single event
 
 - **Who took the rod?** Follow [the observation before and after validation](case/trace.md), [what reached the writer](case/C-notes.txt) and [the report](case/C.txt).
-- **When did the canopy open?** Compare [notes B](case/B-notes.txt) and [notes C2](case/C2-notes.txt) across batches 4 and 5, then [report B](case/B.txt) and [report C2](case/C2.txt).
+- **When did the canopy open?** Compare [notes B](case/B-notes.txt) and [notes C2](case/C2-notes.txt) in batch 5 (frames 1,160 and 1,170), then [report B](case/B.txt) and [report C2](case/C2.txt).
 - **Which events changed?** See [all 43 decisions](case/method.md), [the four reports](case/summary.csv) and [the individual calls](case/calls.csv).
 
 ## 两项本地检验 / Local Qwen3-VL-2B-Instruct tests
 
 | 论文 / Section | 回放或记录 / Material | 核对方法 / Check |
 | --- | --- | --- |
-| §5.1 | [人物起身 / Posture](examples/videos/T1.mp4) · [战斗 / Battle](examples/videos/T2.mp4) · [红笔移动 / Pen](examples/videos/T3.mp4) | [首轮回答 / Initial replies](examples/observations.csv) → [成稿 / Reports](examples/summaries.csv) → [14 处变化 / 14 changes](event_trace.csv) |
-| §5.2 | [逐对记录 / Paired decisions](reuse.csv) | [调用与用时 / Costs](inference_costs.csv) · [复算 / Check](audit_calls.py) |
+| §7.1 | [人物起身 / Posture](examples/videos/T1.mp4) · [战斗 / Battle](examples/videos/T2.mp4) · [红笔移动 / Pen](examples/videos/T3.mp4) | [首轮回答 / Initial replies](examples/observations.csv) → [成稿 / Reports](examples/summaries.csv) → [14 处变化 / 14 changes](event_trace.csv) |
+| §7.2 | [逐对记录 / Paired decisions](reuse.csv) | [调用与用时 / Costs](inference_costs.csv) · [复算 / Check](audit_calls.py) |
 
 ## 复算 / Reproduce the measurements
 
